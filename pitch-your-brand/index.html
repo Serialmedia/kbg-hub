@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitch Your Brand</title>
+<meta name="description" content="A YouTube show and investment platform for ambitious beauty and wellness brands.">
+<meta name="theme-color" content="#080808">
+<link rel="canonical" href="https://pitch-your-brand.vercel.app/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pitch Your Brand">
+<meta property="og:title" content="Pitch Your Brand">
+<meta property="og:description" content="A YouTube show and investment platform for ambitious beauty and wellness brands.">
+<meta property="og:url" content="https://pitch-your-brand.vercel.app/">
+<meta property="og:image" content="https://pitch-your-brand.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A founder on stage in a spotlight, with the words: You built the brand. Now let the world see it.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#050505; --text:#f6f6f6; --muted:#a4a4a4; --line:#292929;
+  --green:#008b3d; --green2:#00a348; --error:#ff8f80;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit}
+button{color:inherit;-webkit-tap-highlight-color:transparent}
+svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--green2);outline-offset:3px}
+[hidden]{display:none!important}
+.site{width:min(850px,100%);margin:0 auto;background:#080808;min-height:100vh}
+
+/* Header */
+.header{position:relative;height:76px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #151515}
+.brand{font-size:15px;font-weight:800;letter-spacing:.045em}
+.brand span{color:var(--green2)}
+.nav{display:flex;gap:23px;align-items:center}
+.nav a{font-size:10px;color:#aaa;letter-spacing:.08em;text-transform:uppercase;padding:8px 0}
+.nav a:hover{color:#fff}
+.menu{display:none;place-items:center;padding:0;background:none;border:1px solid #333;border-radius:50%;width:40px;height:40px;cursor:pointer}
+.menu svg{width:16px;height:16px;stroke-width:1.6}
+
+/* Hero */
+.hero{padding:34px 20px 55px}
+.eyebrow{display:inline-block;border-radius:30px;background:#202020;color:#bcbcbc;padding:6px 11px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:22px}
+h1{font-size:clamp(26px,4.1vw,34px);line-height:1.18;letter-spacing:-.035em;font-weight:700;margin:0 0 20px}
+h1 span{display:block;text-wrap:balance}
+.lead{font-size:clamp(16px,2.2vw,21px);line-height:1.45;color:var(--muted);margin:0 0 19px}
+.hero-media{position:relative;margin:0}
+.hero-photo{display:block;width:100%;height:auto;aspect-ratio:1.78;object-fit:cover;border:1px solid #242424;border-radius:19px;background:#151515}
+.photo-credit{position:absolute;left:12px;bottom:12px;border-radius:30px;background:#252525;padding:9px 12px;font-size:11px;font-weight:700;color:#ddd}
+.hero h2{font-size:31px;letter-spacing:-.03em;margin:30px 0 19px;font-weight:700}
+.description{font-size:19px;line-height:1.45;color:var(--muted);margin:0 0 20px;text-wrap:pretty}
+.actions{display:grid;gap:12px}
+.btn{min-height:51px;width:100%;display:flex;align-items:center;justify-content:center;gap:16px;border-radius:30px;text-transform:uppercase;font-size:13px;font-weight:700;letter-spacing:.015em;cursor:pointer;border:1px solid transparent;transition:background .2s,border-color .2s,color .2s}
+.btn svg{width:10px;height:10px;stroke-width:2.2}
+.btn-primary{background:var(--green);color:#fff}
+.btn-primary:hover{background:var(--green2)}
+.btn-primary:disabled{background:#0c4f2b;color:#b9cdc1;cursor:default}
+.btn-secondary{background:transparent;border-color:#444;color:#aaa}
+.btn-secondary:hover{border-color:#888;color:#fff}
+
+/* Sections */
+.section{padding:32px 20px 54px;border-top:1px solid #1c1c1c}
+.section h2{font-size:24px;letter-spacing:-.02em;margin:0 0 24px}
+.opportunity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.tile{background:#111;border:1px solid #242424;border-radius:13px;padding:20px;min-height:130px}
+.tile svg{width:20px;height:20px;stroke-width:1.5;margin:3px 0 16px}
+.tile h3{font-size:15px;margin:0 0 8px}
+.tile p{font-size:13px;line-height:1.5;color:#999;margin:0}
+.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.category{background:#111;border:1px solid var(--line);border-radius:12px;padding:18px}
+.category h3{font-size:15px;margin:0 0 7px}
+.category p{font-size:13px;color:#999;line-height:1.5;margin:0}
+.steps{display:grid;gap:18px;margin:0;padding:0;list-style:none}
+.step{display:grid;grid-template-columns:35px 1fr;gap:12px;align-items:start}
+.num{width:29px;height:29px;border-radius:50%;background:#1b1b1b;color:var(--green2);display:grid;place-items:center;font-size:12px;font-weight:bold}
+.step h3{font-size:15px;margin:3px 0 6px}
+.step p{font-size:13px;line-height:1.6;color:#999;margin:0}
+.faq{border-bottom:1px solid var(--line)}
+.faq h3{margin:0;font-weight:400}
+.faq button{width:100%;min-height:57px;padding:18px 0;background:none;border:0;color:#eee;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:15px;cursor:pointer}
+.faq svg{flex:none;width:13px;height:13px;stroke-width:1.4;margin-right:1px}
+.faq button[aria-expanded=true] .v{display:none}
+.answer{color:#999;font-size:13px;line-height:1.65;padding:0 25px 18px 0}
+.footer{border-top:1px solid #222;padding:30px 20px 40px;color:#7c7c7c;font-size:11px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* Application form */
+.modal-wrap{width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:20px;color:var(--text);background:rgba(0,0,0,.82);overflow:auto;overscroll-behavior:contain}
+.modal-wrap::backdrop{background:none}
+.modal{max-width:680px;margin:25px auto;background:#101010;border:1px solid #333;border-radius:16px;padding:26px;position:relative}
+.close{position:absolute;right:8px;top:8px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:#fff;cursor:pointer}
+.close svg{width:15px;height:15px;stroke-width:1.8}
+.modal h2{font-size:30px;margin:5px 35px 10px 0}
+.modal h2:focus{outline:none}
+.modal p{color:#999;font-size:13px;line-height:1.6}
+.form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:22px;align-items:start}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:10px;color:#bbb;text-transform:uppercase;letter-spacing:.07em}
+.field input,.field select,.field textarea{width:100%;min-height:44px;margin:0;background-color:#080808;color:#fff;border:1px solid #383838;border-radius:8px;padding:13px;outline:none;font-size:13px;line-height:1.25;-webkit-appearance:none;appearance:none}
+.field select{padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23aaa' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.2 6 8l4-3.8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;text-overflow:ellipsis}
+.field ::placeholder{color:#7d7d7d;opacity:1}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green2)}
+.field textarea{min-height:95px;resize:vertical;line-height:1.45}
+.field [aria-invalid=true]{border-color:var(--error)}
+.trap{position:absolute;left:-9999px}
+.err{font-size:12px;line-height:1.4;color:var(--error)}
+.modal .form-note{font-size:10px;color:#808080;line-height:1.5;margin:17px 0}
+.modal .form-error{color:var(--error);margin:0 0 14px}
+.success h2{font-size:27px;margin:20px 35px 14px 0}
+.success p{margin:0 0 24px;overflow-wrap:anywhere}
+
+@media(pointer:coarse){.field input,.field select,.field textarea{font-size:16px}}
+@media(max-width:600px){
+  .header{height:60px}
+  .nav{display:none;position:absolute;top:100%;left:0;right:0;background:#111;padding:10px 20px;z-index:5;flex-direction:column;align-items:stretch;gap:0;border-bottom:1px solid #222}
+  .nav a{padding:15px 0;font-size:11px}
+  .nav.open{display:flex}
+  .menu{display:grid}
+  .hero{padding:28px 20px 42px}
+  .eyebrow{font-size:9px;margin-bottom:17px}
+  h1{font-size:27px}
+  .lead{font-size:17px}
+  .hero-photo{border-radius:16px}
+  .hero h2{font-size:27px;margin-top:26px}
+  .description{font-size:17px}
+  .section{padding:28px 20px 42px}
+  .opportunity-grid{gap:10px}
+  .tile{padding:15px}
+  .form-grid{grid-template-columns:minmax(0,1fr)}
+  .field.full{grid-column:auto}
+  .modal-wrap{padding:12px}
+  .modal{margin:8px auto;padding:22px 17px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="site" id="top">
+
+<header class="header">
+  <a class="brand" href="#top">PITCH YOUR BRAND<span>.</span></a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="#opportunity">Opportunity</a>
+    <a href="#focus">Our focus</a>
+    <a href="#process">How it works</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <button class="menu" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 16 16"><path d="M2 3.5h12M2 8h12M2 12.5h12"/></svg></button>
+</header>
+
+<main>
+<section class="hero">
+  <div class="eyebrow">THE NEXT GENERATION OF ENTREPRENEURS</div>
+  <h1><span>YOU BUILT THE BRAND.</span> <span>NOW LET THE WORLD SEE IT.</span></h1>
+  <p class="lead">Your business has a story. We're giving it a platform.</p>
+  <figure class="hero-media">
+    <img class="hero-photo" src="hero.jpg" width="1620" height="910" fetchpriority="high" alt="A founder in a blazer stands in a spotlight on stage, facing a full audience, with a studio camera filming from the left.">
+    <figcaption class="photo-credit">PITCH YOUR BRAND</figcaption>
+  </figure>
+  <h2>PITCH YOUR BRAND.</h2>
+  <p class="description">A YouTube show highlighting ambitious entrepreneurs, emerging businesses, and the stories behind the brands.</p>
+  <div class="actions">
+    <button class="btn btn-primary open-form" type="button">SUBMIT YOUR PITCH <svg viewBox="0 0 12 12"><path d="M2 10 10 2M3.5 2H10v6.5"/></svg></button>
+    <a class="btn btn-secondary" href="#show">DISCOVER THE SHOW</a>
+  </div>
+</section>
+
+<section class="section" id="opportunity">
+  <h2>THE OPPORTUNITY</h2>
+  <div class="opportunity-grid">
+    <div class="tile"><svg viewBox="0 0 20 20"><path d="M9 1.8v16.4M.8 10h16.4M3.2 4.2l11.6 11.6M14.8 4.2 3.2 15.8" stroke-width="1.3"/></svg><h3>GET FEATURED</h3><p>A chance to introduce your beauty or wellness brand on our YouTube show.</p></div>
+    <div class="tile"><svg viewBox="0 0 20 20"><path d="M2 16.5 14 4.5M4.8 4.5H14v9.2" stroke-width="1.9"/></svg><h3>GET EXPOSURE</h3><p>Put your business and your story in front of a new audience.</p></div>
+    <div class="tile"><svg viewBox="0 0 20 20"><circle cx="9" cy="10" r="7.8" stroke-width="1.4"/><circle cx="9" cy="10" r="3.1" stroke-width="1.4"/></svg><h3>SHARE YOUR STORY</h3><p>Tell people what makes your brand different and where you're taking it.</p></div>
+    <div class="tile"><svg viewBox="0 0 20 20"><path d="M9 1.8v16.4M.8 10h16.4" stroke-width="1.5"/></svg><h3>INVESTMENT POTENTIAL</h3><p>Selected businesses may be considered for potential investment.</p></div>
+  </div>
+</section>
+
+<section class="section" id="focus">
+  <h2>WHAT WE'RE LOOKING FOR</h2>
+  <div class="category-grid">
+    <div class="category"><h3>SKINCARE</h3><p>Skincare, treatments and next-generation formulations.</p></div>
+    <div class="category"><h3>COSMETICS</h3><p>Makeup, personal care and emerging beauty products.</p></div>
+    <div class="category"><h3>BEAUTY BUSINESSES</h3><p>Salons, spas, studios and differentiated beauty services.</p></div>
+    <div class="category"><h3>WELLNESS</h3><p>Wellness products, experiences and services.</p></div>
+  </div>
+</section>
+
+<section class="section" id="process">
+  <h2>HOW IT WORKS</h2>
+  <ol class="steps">
+    <li class="step"><div class="num">1</div><div><h3>SUBMIT YOUR PITCH</h3><p>Tell us about your business, your story and your vision.</p></div></li>
+    <li class="step"><div class="num">2</div><div><h3>GET REVIEWED</h3><p>Our team reviews submissions and selects potential guests and investment opportunities.</p></div></li>
+    <li class="step"><div class="num">3</div><div><h3>GET ON THE SHOW</h3><p>Selected entrepreneurs may be invited to pitch their brand on camera.</p></div></li>
+  </ol>
+</section>
+
+<section class="section" id="show">
+  <h2>THE SHOW</h2>
+  <p class="description">Real founders. Real businesses. The stories behind the next generation of beauty and wellness brands.</p>
+  <button class="btn btn-primary open-form" type="button">BECOME A FEATURED BRAND <svg viewBox="0 0 12 12"><path d="M2 10 10 2M3.5 2H10v6.5"/></svg></button>
+</section>
+
+<section class="section" id="faq">
+  <h2>FREQUENTLY ASKED QUESTIONS</h2>
+  <div class="faq"><h3><button type="button" aria-expanded="false" aria-controls="a1">What types of businesses can apply?<svg viewBox="0 0 14 14"><path d="M1 7h12"/><path class="v" d="M7 1v12"/></svg></button></h3><div class="answer" id="a1" hidden>We are currently accepting applications exclusively from beauty and wellness businesses, including skincare, cosmetics, salons, spas and wellness products or services.</div></div>
+  <div class="faq"><h3><button type="button" aria-expanded="false" aria-controls="a2">Does applying guarantee an investment?<svg viewBox="0 0 14 14"><path d="M1 7h12"/><path class="v" d="M7 1v12"/></svg></button></h3><div class="answer" id="a2" hidden>No. Submitting an application does not guarantee selection, a show appearance, funding or an investment offer. Any investment would be subject to further review, due diligence and mutually agreed terms.</div></div>
+  <div class="faq"><h3><button type="button" aria-expanded="false" aria-controls="a3">Do I need to be generating revenue?<svg viewBox="0 0 14 14"><path d="M1 7h12"/><path class="v" d="M7 1v12"/></svg></button></h3><div class="answer" id="a3" hidden>Tell us honestly about your current stage, traction and milestones. We review businesses on a case-by-case basis.</div></div>
+  <div class="faq"><h3><button type="button" aria-expanded="false" aria-controls="a4">What happens after I apply?<svg viewBox="0 0 14 14"><path d="M1 7h12"/><path class="v" d="M7 1v12"/></svg></button></h3><div class="answer" id="a4" hidden>Our team reviews your submission. If there is a potential fit, we may contact you for additional information or a conversation.</div></div>
+</section>
+</main>
+
+<footer class="footer">
+  <span>© <span id="year">2026</span> PITCH YOUR BRAND. ALL RIGHTS RESERVED.</span>
+  <span>BEAUTY × WELLNESS × ENTREPRENEURSHIP</span>
+</footer>
+</div>
+
+<dialog class="modal-wrap" id="modal" aria-labelledby="formTitle"><div class="modal">
+  <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2 2 14"/></svg></button>
+  <div id="formContent">
+    <div class="eyebrow">FOUNDER APPLICATION</div>
+    <h2 id="formTitle" tabindex="-1">SUBMIT YOUR PITCH.</h2>
+    <p>Tell us about your beauty or wellness brand. We want to hear what you're building and where you're going.</p>
+    <form id="pitchForm" novalidate>
+      <div class="form-grid">
+        <div class="field"><label for="f-name">Full name *</label><input id="f-name" name="name" autocomplete="name" maxlength="120" required placeholder="Your name" data-msg="Enter your name."></div>
+        <div class="field"><label for="f-email">Email address *</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required placeholder="you@example.com" data-msg="Enter a valid email address, like you@example.com."></div>
+        <div class="field"><label for="f-brand">Business / brand name *</label><input id="f-brand" name="brand" autocomplete="organization" maxlength="160" required placeholder="Your brand" data-msg="Enter your business or brand name."></div>
+        <div class="field"><label for="f-category">Category *</label><select id="f-category" name="category" required data-msg="Choose a category."><option value="">Choose one</option><option>Skincare</option><option>Cosmetics / Makeup</option><option>Haircare / Personal care</option><option>Salon / Spa / Beauty services</option><option>Wellness products</option><option>Wellness services</option><option>Other beauty or wellness</option></select></div>
+        <div class="field"><label for="f-website">Website</label><input id="f-website" name="website" type="url" autocomplete="url" maxlength="300" placeholder="https://" data-msg="Enter a web address, like yourbrand.com."></div>
+        <div class="field"><label for="f-instagram">Instagram handle</label><input id="f-instagram" name="instagram" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" placeholder="@yourbrand"></div>
+        <div class="field"><label for="f-founded">Year founded</label><input id="f-founded" name="founded" inputmode="numeric" pattern="(19|20)[0-9]{2}" maxlength="4" placeholder="2024" data-msg="Enter a four-digit year, like 2024."></div>
+        <div class="field"><label for="f-stage">Business stage</label><select id="f-stage" name="stage"><option value="">Choose one</option><option>Idea / pre-launch</option><option>Launched / early traction</option><option>Generating revenue</option><option>Scaling / expansion</option></select></div>
+        <div class="field"><label for="f-revenue">Annual revenue</label><select id="f-revenue" name="revenue"><option>Prefer not to say</option><option>Pre-revenue</option><option>Under $100K</option><option>$100K–$500K</option><option>$500K–$1M</option><option>$1M–$5M</option><option>$5M+</option></select></div>
+        <div class="field"><label for="f-capital">Capital sought</label><select id="f-capital" name="capital"><option>Not currently raising / unsure</option><option>Under $100K</option><option>$100K–$250K</option><option>$250K–$500K</option><option>$500K–$1M</option><option>$1M+</option></select></div>
+        <div class="field full"><label for="f-about">Tell us about your business *</label><textarea id="f-about" name="about" maxlength="4000" required placeholder="What do you sell or provide? Who do you serve? What makes your brand different?" data-msg="Tell us what your business does."></textarea></div>
+        <div class="field full"><label for="f-pitch">Why should we feature your brand? *</label><textarea id="f-pitch" name="pitch" maxlength="4000" required placeholder="Tell us your story, your vision and why your brand deserves the spotlight." data-msg="Tell us why we should feature your brand."></textarea></div>
+        <div class="field full"><label for="f-use">What would you use an investment for?</label><textarea id="f-use" name="use" maxlength="4000" placeholder="Product development, inventory, hiring, marketing, expansion..."></textarea></div>
+      </div>
+      <input class="trap" name="_trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="form-note">Submitting does not guarantee a show appearance or investment.</p>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+      <button class="btn btn-primary" id="send" type="submit"><span id="sendLabel">SUBMIT APPLICATION</span> <svg viewBox="0 0 12 12"><path d="M2 10 10 2M3.5 2H10v6.5"/></svg></button>
+    </form>
+  </div>
+  <div class="success" id="success" hidden>
+    <h2 id="successTitle" tabindex="-1">THANK YOU FOR YOUR PITCH.</h2>
+    <p id="successText"></p>
+    <button class="btn btn-primary" id="done" type="button">BACK TO THE SITE</button>
+  </div>
+</div></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const modal = $('modal'), form = $('pitchForm');
+$('year').textContent = Math.max(2026, new Date().getFullYear());
+
+/* Navigation */
+const setMenu = open => { $('nav').classList.toggle('open', open); $('menu').setAttribute('aria-expanded', open); };
+$('menu').addEventListener('click', () => setMenu(!$('nav').classList.contains('open')));
+$('nav').addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('click', e => { if (!e.target.closest('.header')) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+/* Questions */
+document.querySelectorAll('.faq button').forEach(b => b.addEventListener('click', () => {
+  const open = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', open);
+  $(b.getAttribute('aria-controls')).hidden = !open;
+}));
+
+/* Dialogs */
+function show(dialog, title) {
+  if (dialog.open) return;
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  document.documentElement.style.overflow = 'hidden';
+  $(title).focus({preventScroll: true});
+}
+modal.querySelector('.close').addEventListener('click', () => modal.close());
+modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+modal.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+document.querySelectorAll('.open-form').forEach(b => b.addEventListener('click', () => show(modal, 'formTitle')));
+$('done').addEventListener('click', () => modal.close());
+modal.addEventListener('close', () => { $('success').hidden = true; $('formContent').hidden = false; });
+
+/* Application form */
+const setError = (field, message) => {
+  let note = $(field.id + '-err');
+  if (!message) { note?.remove(); field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); return; }
+  if (!note) { note = document.createElement('div'); note.className = 'err'; note.id = field.id + '-err'; field.after(note); }
+  note.textContent = message;
+  field.setAttribute('aria-invalid', 'true');
+  field.setAttribute('aria-describedby', note.id);
+};
+const fullUrl = v => !v || /^https?:\/\//i.test(v) ? v : 'https://' + v;
+form.website.addEventListener('change', () => { form.website.value = fullUrl(form.website.value.trim()); });
+form.addEventListener('input', e => { if (e.target.getAttribute('aria-invalid') && e.target.validity.valid) setError(e.target); });
+
+function readForm() {
+  const fields = [...form.elements].filter(f => f.name && f.name !== '_trap');
+  let first = null;
+  for (const f of fields) {
+    if (f.tagName !== 'SELECT') f.value = f.value.trim();
+    if (f === form.website) f.value = fullUrl(f.value);
+    const ok = f.validity.valid;
+    setError(f, ok ? '' : f.dataset.msg || 'Check this answer.');
+    if (!ok) first ||= f;
+  }
+  if (first) { first.focus(); return null; }
+  return Object.fromEntries(fields.map(f => [f.name, f.value]));
+}
+
+/* Applications are emailed through FormSubmit */
+const INBOX = 'stavros@omorfiaspas.com';
+async function save(a) {
+  const reply = await fetch('https://formsubmit.co/ajax/' + INBOX, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+    signal: AbortSignal.timeout(30000),
+    body: JSON.stringify({
+      _subject: 'New pitch: ' + a.brand, _template: 'table', _captcha: 'false', _replyto: a.email,
+      Name: a.name, email: a.email, Brand: a.brand, Category: a.category,
+      Website: a.website || '-', Instagram: a.instagram || '-', 'Year founded': a.founded || '-',
+      'Business stage': a.stage || '-', 'Annual revenue': a.revenue, 'Capital sought': a.capital,
+      'About the business': a.about, 'Why feature them': a.pitch, 'Use of investment': a.use || '-',
+    }),
+  }).then(r => r.json());
+  if (String(reply.success) !== 'true') throw new Error(reply.message || 'not sent');
+}
+
+let sending = false;
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (sending) return;
+  $('formError').hidden = true;
+  const application = readForm();
+  if (!application) return;
+  sending = $('send').disabled = true;
+  $('sendLabel').textContent = 'SENDING…';
+  try {
+    if (!form.elements._trap.value) await save(application);
+    $('successText').textContent = `We've received your application for ${application.brand}. Our team will review it. If there is a potential fit, we may contact you at ${application.email}.`;
+    form.reset();
+    $('formContent').hidden = true;
+    $('success').hidden = false;
+    modal.scrollTop = 0;
+    $('successTitle').focus({preventScroll: true});
+  } catch {
+    $('formError').textContent = "Your application didn't go through. Your answers are still here. Check your connection and try again.";
+    $('formError').hidden = false;
+  }
+  sending = $('send').disabled = false;
+  $('sendLabel').textContent = 'SUBMIT APPLICATION';
+});
+
+}
+</script>
+</body>
+</html>
