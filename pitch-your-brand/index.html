@@ -320,22 +320,14 @@ function readForm() {
   return Object.fromEntries(fields.map(f => [f.name, f.value]));
 }
 
-/* Applications are emailed through FormSubmit */
-const INBOX = 'stavros@omorfiaspas.com';
 async function save(a) {
-  const reply = await fetch('https://formsubmit.co/ajax/' + INBOX, {
+  const reply = await fetch('/api/apply', {
     method: 'POST',
-    headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+    headers: {'Content-Type': 'application/json'},
     signal: AbortSignal.timeout(30000),
-    body: JSON.stringify({
-      _subject: 'New pitch: ' + a.brand, _template: 'table', _captcha: 'false', _replyto: a.email,
-      Name: a.name, email: a.email, Brand: a.brand, Category: a.category,
-      Website: a.website || '-', Instagram: a.instagram || '-', 'Year founded': a.founded || '-',
-      'Business stage': a.stage || '-', 'Annual revenue': a.revenue, 'Capital sought': a.capital,
-      'About the business': a.about, 'Why feature them': a.pitch, 'Use of investment': a.use || '-',
-    }),
-  }).then(r => r.json());
-  if (String(reply.success) !== 'true') throw new Error(reply.message || 'not sent');
+    body: JSON.stringify(a),
+  });
+  if (!reply.ok) throw new Error('not saved');
 }
 
 let sending = false;
