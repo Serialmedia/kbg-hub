@@ -46,10 +46,12 @@ import { clamp, fogUp, layFog, now, reduceMotion } from './glass.js';
 
     // Leaving the mobile layout closes it too.
     if (win.matchMedia) {
-      var desktop = win.matchMedia('(min-width: 64rem)');
       var onChange = function (event) { if (event.matches) setMenu(false); };
-      if (desktop.addEventListener) desktop.addEventListener('change', onChange);
-      else if (desktop.addListener) desktop.addListener(onChange);
+      ['(min-width: 64rem)', '(min-width: 75rem)'].forEach(function (size) {
+        var desktop = win.matchMedia(size);
+        if (desktop.addEventListener) desktop.addEventListener('change', onChange);
+        else if (desktop.addListener) desktop.addListener(onChange);
+      });
     }
   }
 

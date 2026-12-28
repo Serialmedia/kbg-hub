@@ -5,13 +5,18 @@
   "scripts": {
     "build": "LIVE_OUT=../pitch-your-brand node build.mjs",
     "preview": "node build.mjs",
-    "test": "node build.mjs && node qa/live/test.mjs"
+    "test": "node build.mjs && node qa/live/test.mjs",
+    "test:portal": "PORTAL=live node build.mjs && node qa/portal/server.test.mjs && node qa/portal/live.test.mjs && node qa/portal/preview.test.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@neondatabase/serverless": "1.2.2",
     "@tailwindcss/cli": "4.3.5",
+    "@vercel/blob": "3.0.1",
     "@vercel/routing-utils": "6.6.6",
     "axe-core": "4.14.1",
     "esbuild": "0.28.2",
+    "preact": "11.3.0",
     "tailwindcss": "4.3.5"
   }
 }

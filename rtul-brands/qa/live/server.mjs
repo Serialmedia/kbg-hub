@@ -1,6 +1,6 @@
 // Serves a folder the way Vercel will: clean addresses, no trailing slash, vercel.json's headers and redirects, 404.html,
 // and the functions in api/ (their calls to Google go to the stand-in given as `google`).
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url'; import { Readable } from 'node:stream';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.xml': 'application/xml', '.json': 'application/json' };
 export function serve(folder, { google, port = 0 } = {}) {
   const root = path.resolve(folder), config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')), require = createRequire(import.meta.url), log = [];
@@ -8,11 +8,17 @@ export function serve(folder, { google, port = 0 } = {}) {
   // Vercel's own converter turns vercel.json into its routing rules; an error here would stop a deployment.
   const { routes, error } = require('@vercel/routing-utils').getTransformedRoutes(config); if (error) throw new Error(JSON.stringify(error));
   const server = http.createServer(async (req, res) => {
-    const host = (req.headers['x-test-host'] || req.headers.host || '').split(':')[0]; const [address, query] = req.url.split('?'); log.push(`${req.method} ${req.url}`);
+    const host = (req.headers['x-test-host'] || req.headers.host || '').split(':')[0]; let [address, query] = req.url.split('?'); log.push(`${req.method} ${req.url}`);
     for (const rule of routes) {
+      if (rule.dest && new RegExp(rule.src).test(address)) { address = rule.dest.split('?')[0]; continue; }        // a rewrite: another file answers, and still sees the address that was asked for
       const hit = new RegExp(rule.src).exec(address); if (!hit || !(rule.has || []).every((h) => h.type === 'host' && new RegExp('^' + h.value + '$').test(host))) continue;
       if (rule.status) { res.writeHead(rule.status, { location: rule.headers.Location.replace(/\$(\d)/g, (_, n) => hit[n] || '') + (query ? '?' + query : '') }); return res.end(); }
       if (rule.continue) for (const [k, v] of Object.entries(rule.headers)) res.setHeader(k, v);
+    }
+    if (address.startsWith('/api/') && fs.existsSync(path.join(root, address + '.mjs'))) {                    // a function in the newer style: a Request in, a Response out
+      const chunks = []; for await (const c of req) chunks.push(c); const { default: fn } = await import(pathToFileURL(path.join(root, address + '.mjs')).href);
+      const answer = await fn.fetch(new Request(`http://${req.headers.host}${req.url}`, { method: req.method, headers: req.headers, body: chunks.length ? Buffer.concat(chunks) : undefined }));
+      answer.headers.forEach((v, k) => k !== 'set-cookie' && res.setHeader(k, v)); if (answer.headers.getSetCookie().length) res.setHeader('set-cookie', answer.headers.getSetCookie()); res.writeHead(answer.status); return answer.body ? Readable.fromWeb(answer.body).pipe(res) : res.end();
     }
     if (address.startsWith('/api/')) {
       const name = address.slice(5), file = path.join(root, 'api', name + '.js');

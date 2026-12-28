@@ -64,7 +64,8 @@ const script = async (minify) => {
 };
 const js = await script(false);
 const liveJs = await script(true);
-const skeleton = read('src', 'index.html');
+// Links to the client portal are only there once it is.
+const skeleton = read('src', 'index.html').replace(/[ \t]*<!--portal-->([\s\S]*?)<!--\/portal-->\n/g, (whole, link) => (PORTAL === 'live' && process.env.PORTAL_LINKS !== 'off' ? `${link}\n` : ''));
 const parts = Object.fromEntries(Object.entries(PAGES).map(([name, page]) => [name, read('src', page.file).trim()]));
 const homeOf = {};       // which page an id is on
 for (const [name, html] of Object.entries(parts)) for (const [, id] of html.matchAll(/\sid="([^"]+)"/g)) homeOf[id] = name;
@@ -218,7 +219,7 @@ function livePage(name) {
   html = swap(html, '/*__FONTS__*/', FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''));
   html = swap(html, '/*__JS__*/', liveJs);
   // Going from page to page swaps them in place (src/app.js), as long as both come from the same build.
-  html = swap(html, '<html lang="en">', `<html lang="en" data-build="${version}" data-pages="${Object.values(PAGES).map((page) => page.address).filter(Boolean).join(' ')}">`);
+  html = swap(html, '<html lang="en">', `<html lang="en"${html.includes('href="/portal"') ? ' class="has-login"' : ''} data-build="${version}" data-pages="${Object.values(PAGES).map((page) => page.address).filter(Boolean).join(' ')}">`);
   return finish(html);
 }
 
@@ -250,16 +251,35 @@ async function portalPreview() {
     script: `<script>${await portalScript('preview.jsx', inside)}</script>`,
   });
 }
+/** The page at /portal, the server behind /api/portal/…, and what Vercel has to know about both. */
 async function portalLive() {
   const code = await portalScript('live.jsx', asset);
   const address = `/assets/portal-${createHash('sha256').update(code).digest('hex').slice(0, 8)}.js`;
   put(address, code);
-  return portalPage({
+  const html = portalPage({
     head: ['<link rel="icon" href="/favicon.ico" sizes="32x32">', '<link rel="icon" href="/favicon.svg" type="image/svg+xml">', '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
       ...FONTS.filter((font) => font[4]).map((font) => `<link rel="preload" href="${asset(font[3])}" as="font" type="font/woff2" crossorigin>`), ''].join('\n'),
     sheet: portalCss(), fonts: FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''),
     script: `<script src="${address}"></script>`,
   });
+  put('portal.html', html);
+
+  // One file with everything in it, so nothing has to be installed at Vercel.
+  const server = await esbuild.build({
+    entryPoints: [p('src', 'portal', 'server', 'index.js')], bundle: true, write: false, platform: 'node', target: 'node22', format: 'esm', legalComments: 'none', charset: 'utf8',
+    banner: { js: "import { createRequire } from 'node:module';\nconst require = createRequire(import.meta.url);" },
+  });
+  put('api/portal.mjs', server.outputFiles[0].text);
+
+  // Only this page's own scripts run on it, and it only talks to this server and to the file store.
+  const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(([, script]) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`);
+  const policy = ["default-src 'none'", `script-src 'self' ${inline.join(' ')}`, "style-src 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'"];
+  const settings = JSON.parse(fs.readFileSync(live('vercel.json'), 'utf8'));
+  settings.rewrites = [...(settings.rewrites || []), { source: '/api/portal/:path*', destination: '/api/portal' }];
+  settings.headers.push({ source: '/portal', headers: [{ key: 'Content-Security-Policy', value: policy.join('; ') }, { key: 'X-Frame-Options', value: 'DENY' }, { key: 'X-Robots-Tag', value: 'noindex' }] });
+  settings.functions = { 'api/portal.mjs': { maxDuration: 60 } };
+  put('vercel.json', JSON.stringify(settings, null, 2) + '\n');
+  return { page: html.length, script: code.length, server: server.outputFiles[0].text.length };
 }
 
 /* ---- Write everything ---- */
@@ -286,5 +306,5 @@ for (const name of Object.keys(PAGES)) {
   put(PAGES[name].output, html);
   console.log(`${path.relative(root, live(PAGES[name].output))}  ${kb(html.length)}`);
 }
-if (PORTAL === 'live') { const html = await portalLive(); put('portal.html', html); console.log(`${path.relative(root, live('portal.html'))}  ${kb(html.length)}`); }
+if (PORTAL === 'live') { const sizes = await portalLive(); console.log(`${path.relative(root, live('portal.html'))}  ${kb(sizes.page)}, its script ${kb(sizes.script)}, its server ${kb(sizes.server)}`); }
 console.log(`(css ${kb(css.length)}, script ${kb(liveJs.length)}, song: ${fs.existsSync(p(SONG_LIVE)) ? 'yes' : 'not yet'})`);

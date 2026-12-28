@@ -9,6 +9,7 @@ writes and what Vercel serves (the Vercel project kept its first name).
 | rtulbrands.com/about | `src/about.html` |
 | rtulbrands.com/pitch-your-brand | `src/pitch-your-brand.html` |
 | pitchyourbrand.com | leads to the page above (`live/vercel.json`) |
+| rtulbrands.com/portal | `src/portal/` |
 
 The header, footer and head are in `src/index.html`, the styles in `src/input.css`, the behaviour in `src/app.js` and the
 fogged glass in `src/glass.js`. To put a photo behind fog, give its box `class="patch" data-glass="a-name" data-photo`.
@@ -34,6 +35,26 @@ after Google confirms the answers were saved.
 
 - `apply.js`: the application to be on the show
 - `partner.js`: the partnership application, marked "RTUL partnership" in the Category column
+
+## The client portal
+
+One page that runs as an app (`src/portal/*.jsx`), and one server function behind `/api/portal/` (`src/portal/server/`).
+Clients and advisors sign in with a code sent to their email. The function makes its own tables the first time it runs;
+to change them later, add a step at the end of `server/schema.js`.
+
+`PORTAL=live npm run build` builds the site with the portal in it and with the "Client login" links. Without `PORTAL=live`
+both are left out. What it needs at Vercel, under Settings, Environment Variables, for Production:
+
+| Name | What it is |
+| --- | --- |
+| `DATABASE_URL` | the Neon database (added by connecting it under Storage) |
+| `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN` | the private file store (added by connecting it under Storage) |
+| `RESEND_API_KEY` | sends the emails; rtulbrands.com has to be verified at Resend |
+| `PORTAL_OWNER_EMAIL` | the first person who can sign in, only used while there is no owner yet |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Calendar. Optional: without them, bookings only follow the hours in Settings |
+
+`npm run test:portal` runs the real server against stand-ins for all of these, then uses the portal in Chrome as an advisor and
+a client at the same time.
 
 ## The song
 
