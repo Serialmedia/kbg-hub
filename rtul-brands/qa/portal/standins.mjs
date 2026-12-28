@@ -5,7 +5,7 @@ import { createHash, createHmac, randomUUID } from 'node:crypto';
 
 export const ENV = {
   DATABASE_URL: 'postgresql://portal:secret-password@ep-test-123.us-east-1.aws.neon.tech/neondb?sslmode=require', BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_teststore_secret', RESEND_API_KEY: 're_test',
-  PORTAL_OWNER_EMAIL: 'Stavros@Example.com', GOOGLE_CLIENT_ID: 'google-id', GOOGLE_CLIENT_SECRET: 'google-secret',
+  PORTAL_OWNER: 'Stavros@Example.com', GOOGLE_CLIENT_ID: 'google-id', GOOGLE_CLIENT_SECRET: 'google-secret',
 };
 const json = (data, status = 200) => new Response(status === 204 ? null : JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
 const RAW = Object.fromEntries([16, 17, 20, 21, 23, 25, 114, 700, 701, 1005, 1007, 1009, 1043, 1082, 1114, 1184, 1700, 3802].map((type) => [type, (v) => v]));

@@ -108,4 +108,7 @@ export const STEPS = [[
     what text not null,
     about text not null default ''
   )`,
+], [
+  // What was last taken over from the settings at Vercel, so a change there is noticed, once.
+  'create table settings (key text primary key, value text not null)',
 ]];

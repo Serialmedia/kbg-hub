@@ -10733,6 +10733,9 @@ var STEPS = [[
     what text not null,
     about text not null default ''
   )`
+], [
+  // What was last taken over from the settings at Vercel, so a change there is noticed, once.
+  "create table settings (key text primary key, value text not null)"
 ]];
 
 // src/portal/server/database.js
@@ -13659,18 +13662,47 @@ function makePortal(env, now = () => Date.now()) {
       throw e;
     }
   };
-  let begun = null;
-  const begin = () => begun ||= (async () => {
-    await db.ready();
-    if (!env.PORTAL_OWNER_EMAIL || await db.one("select 1 as yes from people where owner and removed_at is null")) return;
-    const { row } = newPerson({ role: "advisor", owner: true, name: words(env.PORTAL_OWNER_NAME, 120) || "Stavros", title: words(env.PORTAL_OWNER_TITLE, 80) || "Founder", email: emailFrom(env.PORTAL_OWNER_EMAIL) });
-    await db.rows(...row).catch((e) => {
-      if (e.code !== TWICE) throw e;
-    });
-  })().catch((e) => {
+  let begun = null, settled = null;
+  const begin = () => begun ||= db.ready().catch((e) => {
     begun = null;
     throw e;
   });
+  const settle = () => settled ||= followSetting().catch((e) => {
+    settled = null;
+    throw e;
+  });
+  async function followSetting() {
+    if (!env.PORTAL_OWNER) return;
+    let email;
+    try {
+      email = emailFrom(env.PORTAL_OWNER);
+    } catch {
+      return void console.error("PORTAL_OWNER is not an email address");
+    }
+    const known = await db.one(`select value from settings where key = 'owner'`), owner = asPerson(await db.one(`select ${PERSON} from ${PEOPLE} where p.owner and p.removed_at is null`));
+    if (owner && known?.value === email) return;
+    const keep = [`insert into settings (key, value) values ('owner', $1) on conflict (key) do update set value = excluded.value`, email];
+    try {
+      if (!owner) {
+        const { row } = newPerson({ role: "advisor", owner: true, name: words(env.PORTAL_OWNER_NAME, 120) || "Stavros", title: words(env.PORTAL_OWNER_TITLE, 80) || "Founder", email });
+        await db.all([row, keep]);
+      } else if (owner.email === email) await db.rows(...keep);
+      else {
+        const [moved] = await db.all([
+          ["update people set email = $3 where id = $1 and email = $2 returning id", owner.id, owner.email, email],
+          ["delete from codes where person_id = $1", owner.id],
+          ["delete from sessions where person_id = $1", owner.id],
+          keep
+        ]);
+        if (!moved.length) return;
+        await note(owner, "sign-in email changed in the settings at Vercel", email);
+        await later(mail.newEmail({ to: owner.email, email }));
+      }
+    } catch (e) {
+      if (e.code !== TWICE) throw e;
+      if (owner) console.error("PORTAL_OWNER belongs to someone else in the portal");
+    }
+  }
   const note = (me, what, about = "", clientId = me.clientId) => later(db.rows("insert into log (at, person, client_id, what, about) values ($1, $2, $3, $4, $5)", iso(now()), `${me.name} <${me.email}>`, clientId, what, about));
   async function limit(key, most, seconds) {
     const { count } = await db.one(`insert into limits (key, count, until) values ($1, 1, $2) on conflict (key) do update set
@@ -14151,10 +14183,10 @@ function makePortal(env, now = () => Date.now()) {
     return { method, who, act, path: new RegExp(`^${path.replace(":id", "([\\w-]{1,40})")}$`) };
   });
   const may = { anyone: () => true, member: (me) => !!me, advisor: (me) => me?.role === "advisor", owner: (me) => !!me?.owner };
+  const hostOf = (request, url) => request.headers.get("x-forwarded-host") || request.headers.get("host") || url.host;
   function fromOurPage(request, url) {
-    const origin = request.headers.get("origin"), host = request.headers.get("x-forwarded-host") || request.headers.get("host") || url.host;
     try {
-      return new URL(origin).host === host;
+      return new URL(request.headers.get("origin")).host === hostOf(request, url);
     } catch {
       return false;
     }
@@ -14179,6 +14211,7 @@ function makePortal(env, now = () => Date.now()) {
       if (!found) throw new Problem(404, "nowhere", "There’s nothing here.");
       if (request.method !== "GET" && !fromOurPage(request, url)) throw new Problem(403, "origin", "This only works from the client portal.");
       await begin();
+      if (hostOf(request, url) === new URL(site).host) await settle();
       const me = await visitor(request);
       if (!may[found.route.who](me)) throw me ? new Problem(403, "no", "You don’t have access to that.") : new Problem(401, "out", "You’ve been signed out. Sign in again to carry on.");
       const body = request.method === "GET" ? {} : await bodyOf(request);

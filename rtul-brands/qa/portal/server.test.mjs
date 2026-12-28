@@ -12,9 +12,9 @@ const ny = (y, m, d, h, min = 0) => Date.UTC(y, m - 1, d, h + 5, min);       // 
 
 class Visitor {
   constructor(name) { this.name = name; this.cookies = {}; this.ip = '10.0.0.' + (Visitor.n = (Visitor.n || 0) + 1); }
-  async raw(method, where, { body, origin = 'https://rtulbrands.com', page, zone, headers = {} } = {}) {
-    const response = await server.fetch(new Request('https://rtulbrands.com/api/portal/' + where, { method, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body), headers: {
-      host: 'rtulbrands.com', 'x-real-ip': this.ip, ...(origin && method !== 'GET' ? { origin } : {}), ...(page ? { accept: 'text/html' } : {}), ...(zone ? { 'x-zone': zone } : {}), ...(Object.keys(this.cookies).length ? { cookie: Object.entries(this.cookies).map(([k, v]) => `${k}=${v}`).join('; ') } : {}), ...headers } }));
+  async raw(method, where, { body, origin = `https://${this.host || 'rtulbrands.com'}`, page, zone, headers = {} } = {}) {
+    const response = await (this.server || server).fetch(new Request(`https://${this.host || 'rtulbrands.com'}/api/portal/` + where, { method, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body), headers: {
+      host: this.host || 'rtulbrands.com', 'x-real-ip': this.ip, ...(origin && method !== 'GET' ? { origin } : {}), ...(page ? { accept: 'text/html' } : {}), ...(zone ? { 'x-zone': zone } : {}), ...(Object.keys(this.cookies).length ? { cookie: Object.entries(this.cookies).map(([k, v]) => `${k}=${v}`).join('; ') } : {}), ...headers } }));
     for (const c of response.headers.getSetCookie()) { const [pair] = c.split(';'), [k, v] = [pair.slice(0, pair.indexOf('=')), pair.slice(pair.indexOf('=') + 1)]; if (/Max-Age=0/.test(c)) delete this.cookies[k]; else this.cookies[k] = v; this.lastCookie = c; }
     return response;
   }
@@ -28,7 +28,7 @@ const count = async (table, where = 'true') => (await pg.query(`select count(*):
 /* 1. Signing in */
 const stavros = new Visitor('Stavros'), nobody = new Visitor('nobody');
 {
-  let r = await nobody.ask('GET', 'me'); ok(r.status === 200 && r.me === null, 'nobody is signed in to begin with, and the tables make themselves', r); ok(await count('people', 'owner') === 1 && await count('steps') === 1, 'the first advisor comes from the settings');
+  let r = await nobody.ask('GET', 'me'); ok(r.status === 200 && r.me === null, 'nobody is signed in to begin with, and the tables make themselves', r); ok(await count('people', 'owner') === 1 && await count('steps') === 2, 'the first advisor comes from the settings');
   r = await nobody.ask('POST', 'code', { email: 'stranger@example.com' }); ok(r.status === 200 && !mailbox.length, 'an email without access gets the same answer, and no code', r); r = await nobody.ask('POST', 'code', { email: 'not an email' }); ok(r.status === 400 && /name@example\.com/.test(r.message), 'something that isn’t an email is caught');
   r = await stavros.ask('POST', 'code', { email: ' STAVROS@example.com ' }); const [m] = mailTo('stavros@example.com'), code = codeFor('stavros@example.com'); ok(r.status === 200 && /^\d{6}$/.test(code), 'the owner gets a six-digit code, however the email is typed', m?.subject); ok(m.from === 'RTUL BRANDS <portal@rtulbrands.com>' && m.text.includes(`${code.slice(0, 3)} ${code.slice(3)}`) && /10 minutes/.test(m.text), 'the email says what the code is for');
   const wrong = String((Number(code) + 1) % 1e6).padStart(6, '0'); r = await stavros.ask('POST', 'session', { email: 'stavros@example.com', code: wrong }); ok(r.status === 400 && /isn’t right/.test(r.message) && !stavros.cookies['__Host-rtul'], 'a wrong code doesn’t get in', r);
@@ -139,6 +139,18 @@ let first;
 }
 { // two copies of the server starting at the same moment on an empty database
   const other = await standIns(); const [a, b] = await Promise.all(['?a', '?b'].map((n) => import(pathToFileURL(path.join(folder, 'api/portal.mjs')).href + n))); const rs = await Promise.all([a, b, a, b].map((m) => m.default.fetch(new Request('https://rtulbrands.com/api/portal/me')).then((x) => x.status))); ok(rs.every((s) => s === 200) && (await other.pg.query('select count(*)::int as n from people where owner')).rows[0].n === 1, 'two servers starting together make one set of tables and one owner', rs.join()); await other.close();
+}
+/* 8. The owner's email follows the setting at Vercel */
+{
+  const at = async (tag, setting, host) => { process.env.PORTAL_OWNER = setting; const v = new Visitor(tag); v.server = (await import(pathToFileURL(path.join(folder, 'api/portal.mjs')).href + '?' + tag)).default; v.host = host; return v; };
+  const owner = async () => (await pg.query('select email from people where owner and removed_at is null')).rows.map((r) => r.email).join(); pass(HOUR); fresh();
+  const same = await at('same', ENV.PORTAL_OWNER); await same.ask('GET', 'me'); ok(await owner() === 'new@example.com' && !mailbox.length, 'an email the owner chose in the portal stands when the server starts again', await owner()); await same.signIn('new@example.com'); fresh();
+  const moved = await at('moved', ' Moved@Example.com '); moved.cookies = { ...same.cookies }; let r = await moved.ask('GET', 'me'); ok(r.status === 200 && r.me === null && await owner() === 'moved@example.com', 'changing the setting moves the owner to the new address and signs them out', await owner()); ok(mailbox.length === 1 && mailTo('new@example.com')[0]?.text.includes('moved@example.com'), 'the old address hears about it', mailbox.map((m) => m.subject));
+  fresh(); await moved.ask('POST', 'code', { email: 'new@example.com' }); ok(!mailbox.length, 'the old address no longer gets a code'); await moved.signIn('moved@example.com'); ok(moved.me.owner && moved.me.name === 'Stavros' && (await moved.ask('GET', 'clients')).clients.length > 0 && await count('people', 'owner and removed_at is null') === 1, 'the new one does, and it is the same owner with the same clients', moved.me); fresh();
+  const again = await at('moved-again', 'moved@example.com'); again.cookies = { ...moved.cookies }; r = await again.ask('GET', 'me'); ok(r.me?.owner && !mailbox.length, 'starting once more changes nothing');
+  const copy = await at('copy', 'copy@example.com', 'pitch-your-brand-abc123.vercel.app'); r = await copy.ask('GET', 'me'); ok(r.status === 200 && await owner() === 'moved@example.com' && !mailbox.length, 'an old copy of the site with an old setting can’t move the owner', await owner());
+  const logged = errors.length, clash = await at('clash', 'maya@example.com'); r = await clash.ask('GET', 'me'); ok(r.status === 200 && await owner() === 'moved@example.com' && errors.length === logged + 1, 'a setting that is someone else’s email is left alone, and the portal keeps working', errors.at(-1)); const typo = await at('typo', 'not an email'); r = await typo.ask('GET', 'me'); ok(r.status === 200 && await owner() === 'moved@example.com', 'so is one that isn’t an email');
+  process.env.PORTAL_OWNER = ENV.PORTAL_OWNER;
 }
 if (process.env.TALK) console.log('errors logged:', errors.length, [...new Set(errors)].slice(0, 12));
 console.log(`\n${passes} passed, ${failures} failed`); await world.close(); process.exit(failures ? 1 : 0);

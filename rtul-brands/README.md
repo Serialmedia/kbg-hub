@@ -50,7 +50,7 @@ out of the `build` line in `package.json`. What it needs at Vercel, under Settin
 | `DATABASE_URL` | the Neon database (added by connecting it under Storage) |
 | `BLOB_STORE_ID` or `BLOB_READ_WRITE_TOKEN` | the private file store (added by connecting it under Storage) |
 | `RESEND_API_KEY` | sends the emails; rtulbrands.com has to be verified at Resend |
-| `PORTAL_OWNER_EMAIL` | the first person who can sign in, only used while there is no owner yet |
+| `PORTAL_OWNER` | the owner's sign-in email. To move the owner to another address, for example when the old one is lost, change it here and redeploy |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Calendar. Optional: without them, bookings only follow the hours in Settings |
 
 `npm run test:portal` runs the real server against stand-ins for all of these, then uses the portal in Chrome as an advisor and
