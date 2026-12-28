@@ -930,9 +930,10 @@
       var inner = el.firstElementChild;
       if (!inner) return;
       var cover = doc.createElement('div');
-      cover.className = 'fogcover';
+      var kind = el.getAttribute('data-wipe');
+      cover.className = 'fogcover' + (kind === 'page' ? ' fogcover--page' : '');
       cover.setAttribute('aria-hidden', 'true');
-      if (el.getAttribute('data-wipe') !== 'plain') {      // "plain": fog only, no blurred copy of what is behind it
+      if (!kind) {      // "plain" and "page": fog only, no blurred copy of what is behind it
         var ghost = inner.cloneNode(true);
         ghost.classList.add('ghost');
         cover.appendChild(ghost);
@@ -944,7 +945,7 @@
   })();
 
   /* ------------------------------------------------------------------
-     Swipe strips: the portfolio, and the two on the About page
+     Swipe strips: the portfolio, and the three on the About page
      Things sit side by side in a scrolling strip: swipe it, drag it with a
      trackpad, use the arrow buttons, or the arrow keys when it has focus.
      Without this script it is still an ordinary sideways-scrolling strip.
@@ -954,6 +955,8 @@
     var prev = reel.querySelector('[data-reel-prev]');
     var next = reel.querySelector('[data-reel-next]');
     var nowEl = reel.querySelector('[data-reel-now]');
+    var dots = reel.querySelectorAll('.dots span');
+    var photos = doc.getElementById(reel.getAttribute('data-reel-photos') || '');      // pictures that change with the slide
     var slides = track.children;
     var stops = [0];           // the places the strip can come to rest, from left to right
     var at = 0;                // the one it is at
@@ -982,7 +985,10 @@
       var current = at === last && last > 0 ? slides.length - 1 : at;
       // only the brand in front wears its logo, so a neighbour peeking in at the edge never shows half of one
       for (var k = 0; k < slides.length; k++) {
-        if (slides[k].classList.contains('is-current') !== (k === current)) slides[k].classList.toggle('is-current');
+        if (slides[k].classList.contains('is-current') === (k === current)) continue;
+        slides[k].classList.toggle('is-current');
+        if (dots[k]) dots[k].classList.toggle('is-on', k === current);
+        if (photos) photos.children[k].classList.toggle('is-current', k === current);
       }
       if (nowEl && nowEl.textContent !== String(current + 1)) nowEl.textContent = String(current + 1);
       // keep keyboard focus on a live button when the one in use switches off

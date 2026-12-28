@@ -2,7 +2,8 @@
 //
 //   dist/live/                        the site as it goes live: the folder Vercel serves
 //   dist/rtul-brands-website.html     a preview in one file: every page, opening on the homepage
-//   dist/pitch-your-brand-page.html   the same preview, opening on the Pitch Your Brand page
+//   dist/about-page.html              the same preview, opening on the About page
+//   dist/pitch-your-brand-page.html   and opening on the Pitch Your Brand page
 //
 // The previews carry everything inside them and send nothing. Only the live build connects the two application forms.
 import { execFileSync } from 'node:child_process';
@@ -74,14 +75,18 @@ const IMAGES = {
   __IMG_STAGE__: 'assets/stage-photo.jpg',
   __IMG_ABOUT_SALON__: 'assets/about-salon.jpg',
   __IMG_ABOUT_HALL__: 'assets/about-hall.jpg',
+  __IMG_ABOUT_OMORFIA__: 'assets/about-omorfia.jpg',
   __IMG_ABOUT_SKINCARE__: 'assets/about-skincare.jpg',
-  __IMG_ABOUT_CHAIRS__: 'assets/about-chairs.jpg',
+  __IMG_ABOUT_OMO__: 'assets/about-omo.jpg',
   __IMG_TEAM_STAVROS__: 'assets/team-stavros.jpg',
   __IMG_TEAM_GEORGIA__: 'assets/team-georgia.jpg',
 };
 // The song, once there is one (tools/prepare_song.sh makes both files). Without it the sound button stays hidden.
 const SONG_PREVIEW = 'assets/music.mp3';
 const SONG_LIVE = process.env.SONG_LIVE || 'assets/music-live.mp3';
+
+// The wiped shapes the About page's pictures show through (tools/make_wipes.py). The styles name them as __WIPE_A__ and so on.
+const wipes = (address) => css.replace(/__WIPE_([A-Z0-9]+)__/g, (_, name) => address(`assets/wipe-${name.toLowerCase()}.webp`));
 
 const face = ([family, style, weight], src, display) =>
   `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:${display};src:url(${src}) format("woff2")}`;
@@ -125,7 +130,7 @@ function preview(opens) {
   for (const [marker, file] of Object.entries(IMAGES)) html = swap(html, marker, `data:image/${file.endsWith('png') ? 'png' : 'jpeg'};base64,${b64(file)}`, true);
   if (fs.existsSync(p(SONG_PREVIEW))) html = swap(html, '__MUSIC__', b64(SONG_PREVIEW));
   else html = swap(html, /\n?<script type="text\/plain" id="site-music-data"[^>]*>__MUSIC__<\/script>/, '');
-  html = swap(html, '/*__CSS__*/', css);
+  html = swap(html, '/*__CSS__*/', wipes((file) => `data:image/webp;base64,${b64(file)}`));
   html = swap(html, '/*__FONTS__*/', '\n' + FONTS.map((font) => face(font, `data:font/woff2;base64,${b64(font[3])}`, 'block')).join('\n') + '\n');
   html = swap(html, '/*__JS__*/', js);
   return finish(html);
@@ -199,7 +204,7 @@ function livePage(name, script) {
 
   // Notes for whoever edits the source stay in the source.
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/[ \t]*\n\s*/g, '\n').trim() + '\n';
-  html = swap(html, '/*__CSS__*/', css);
+  html = swap(html, '/*__CSS__*/', wipes(asset));
   html = swap(html, '/*__FONTS__*/', FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''));
   html = swap(html, '/*__JS__*/', script);
   return finish(html);
@@ -209,7 +214,7 @@ function livePage(name, script) {
 
 const kb = (n) => (n / 1024).toFixed(0) + ' KB';
 if (!process.env.LIVE_OUT) {
-  for (const [file, opens] of [['rtul-brands-website.html', 'home'], ['pitch-your-brand-page.html', 'show']]) {
+  for (const [file, opens] of [['rtul-brands-website.html', 'home'], ['about-page.html', 'about'], ['pitch-your-brand-page.html', 'show']]) {
     const html = preview(opens);
     fs.mkdirSync(p('dist'), { recursive: true });
     fs.writeFileSync(p('dist', file), html);

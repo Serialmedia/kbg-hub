@@ -1,7 +1,7 @@
 // Serves a folder the way Vercel will: clean addresses, no trailing slash, vercel.json's headers and redirects, 404.html,
 // and the functions in api/ (their calls to Google go to the stand-in given as `google`).
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.xml': 'application/xml', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.xml': 'application/xml', '.json': 'application/json' };
 export function serve(folder, { google, port = 0 } = {}) {
   const root = path.resolve(folder), config = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')), require = createRequire(import.meta.url), log = [];
   const realFetch = globalThis.fetch; globalThis.fetch = (url, options) => (String(url).startsWith('https://docs.google.com/') ? google(String(url), options) : realFetch(url, options));
