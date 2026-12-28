@@ -6,6 +6,7 @@
 @source "./index.html";
 @source "./home.html";
 @source "./pitch-your-brand.html";
+@source "./about.html";
 @source "./app.js";
 
 @theme {
@@ -76,6 +77,7 @@
 
   .section { position: relative; padding-block: 4rem; }
   @media (min-width: 48rem) { .section { padding-block: 6rem; } }
+  .section--tight { padding-top: 0; }
   .anchor { scroll-margin-top: 1.25rem; }
 
   .skip-link {
@@ -115,6 +117,7 @@
     .head { grid-template-columns: 1fr 1fr; align-items: end; gap: 2.5rem; margin-top: 1.5rem; }
     .head .lead { max-width: 26rem; padding-bottom: 0.5rem; }
   }
+  .head-side { display: grid; justify-items: start; gap: 1.25rem; }
 
   /* ---------- Logo lockup: RTUL | BRANDS ---------- */
   .lockup { display: inline-flex; align-items: center; gap: 0.6875rem; color: var(--color-ink); }
@@ -472,6 +475,69 @@
     .slide-cap h3 { font-size: 1.75rem; }
   }
   @media (min-width: 48rem) { .reel { margin-top: 3.25rem; } }
+
+  /* text only, for what we do: a few panels in view, with the next one showing at the edge */
+  .reel--text .slide { display: grid; align-content: end; gap: 0.625rem; width: 78%; min-height: 14rem; padding: 1.25rem 1.375rem 1.5rem; }
+  .reel--text .slide h3 { font: 300 1.875rem/1.05 var(--font-serif); letter-spacing: -0.02em; }
+  .reel--text .slide p { max-width: 20rem; }
+  @media (min-width: 40rem) { .reel--text .slide { width: 44%; min-height: 17rem; padding: 1.75rem 1.75rem 2rem; } }
+  @media (min-width: 64rem) {
+    .reel--text .slide { width: 30%; min-height: 21rem; }
+    .reel--text .slide h3 { font-size: 2.25rem; }
+    .reel--text .slide p { font-size: 1.0625rem; }
+  }
+  /* three brands: swiped on a phone, side by side where they fit */
+  .reel--three .slide-photo::after { content: none; }
+  @media (min-width: 40rem) {
+    .reel--three .slide { width: 46%; }
+    .reel--three .slide-photo { aspect-ratio: 4 / 5; }
+    .reel--three .slide-img--omorfia { object-position: 29% 50%; }
+    .reel--three .slide-cap { display: grid; justify-content: start; gap: 0.5rem; }
+  }
+  @media (min-width: 64rem) { .reel--three .slide { width: 33.3334%; } }
+  .reel.is-still .reel-bar { display: none; }
+  .reel.is-still .reel-track { cursor: auto; }
+
+  /* ---------- About ---------- */
+  .shot { position: relative; overflow: hidden; background: var(--color-deep); aspect-ratio: 1; }
+  .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .shot--wide { aspect-ratio: 3 / 2; }
+  .shot--portrait { aspect-ratio: 4 / 5; }
+
+  .welcome { display: grid; gap: 2.25rem; margin-top: 1.75rem; }
+  .welcome-lead { font: 300 1.75rem/1.16 var(--font-serif); letter-spacing: -0.02em; text-wrap: balance; }
+  .welcome-text .lead { margin-top: 1rem; }
+  .collage { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+  .collage .shot--wide { grid-column: 1 / -1; }
+  @media (min-width: 48rem) {
+    .welcome { grid-template-columns: 5fr 7fr; gap: 3rem; margin-top: 3.25rem; }
+    .welcome-lead { font-size: clamp(1.875rem, 2.9vw, 2.5rem); }
+    .welcome-text .lead { max-width: 26rem; }
+    .collage { gap: 0.875rem; }
+  }
+
+  .ways { display: grid; gap: 2.75rem; }
+  .way { display: grid; justify-items: start; align-content: start; }
+  .way .shot { width: 100%; aspect-ratio: 4 / 3; border-top: 3px solid var(--color-ink); }
+  .way-img--stage { object-position: 45% 50%; }
+  .way-title { margin-top: 1.125rem; font: 300 1.875rem/1.05 var(--font-serif); letter-spacing: -0.02em; }
+  .way p { margin-top: 0.5rem; max-width: 26rem; }
+  .way .btn { margin-top: 1.125rem; }
+  @media (min-width: 40rem) { .ways { grid-template-columns: 1fr 1fr; gap: 1.5rem; } }
+  @media (min-width: 64rem) { .way-title { font-size: 2.25rem; } .way p { font-size: 1.0625rem; } }
+
+  .team { display: grid; gap: 1.75rem; }
+  .team-head .lead { margin-top: 0.75rem; }
+  .people { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 0.75rem; }
+  .person .shot { border-top: 3px solid var(--color-ink); }
+  .person h3 { margin-top: 0.875rem; font: 300 1.375rem/1.1 var(--font-serif); letter-spacing: -0.02em; }
+  .person .sc { margin-top: 0.5rem; line-height: 1.5; }
+  @media (min-width: 40rem) { .people { gap: 2.25rem 1.25rem; } .person h3 { font-size: 1.75rem; } }
+  @media (min-width: 64rem) { .team { grid-template-columns: 5fr 7fr; gap: 3rem; } }
+
+  .join { position: relative; padding-bottom: 4.5rem; }
+  .join .zone { margin-top: 0; }
+  @media (min-width: 48rem) { .join { padding-bottom: 6.5rem; } }
 
   /* ---------- Apply ---------- */
   .apply { padding-block: 4rem 4.5rem; }

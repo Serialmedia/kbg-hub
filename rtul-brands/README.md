@@ -6,6 +6,7 @@ writes and what Vercel serves (the Vercel project kept its first name).
 | Address | Source |
 | --- | --- |
 | rtulbrands.com | `src/home.html` |
+| rtulbrands.com/about | `src/about.html` |
 | rtulbrands.com/pitch-your-brand | `src/pitch-your-brand.html` |
 | pitchyourbrand.com | leads to the page above (`live/vercel.json`) |
 
@@ -35,4 +36,5 @@ after Google confirms the answers were saved.
     sh tools/prepare_song.sh "path/to/song.mp3"
     npm run build
 
-Without a song the sound button stays hidden. With one, it is off until a visitor turns it on.
+It is "House 02" by Lily J, from Mixkit (free stock music licence). It is off until a visitor turns it on, and only
+loads then. Without a song the sound button stays hidden.

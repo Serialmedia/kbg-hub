@@ -1,7 +1,7 @@
 // Builds the site from src/ (pages, styles, script), assets/ (photos, logos), fonts/ and live/ (what only the live site has).
 //
 //   dist/live/                        the site as it goes live: the folder Vercel serves
-//   dist/rtul-brands-website.html     a preview in one file: both pages, opening on the homepage
+//   dist/rtul-brands-website.html     a preview in one file: every page, opening on the homepage
 //   dist/pitch-your-brand-page.html   the same preview, opening on the Pitch Your Brand page
 //
 // The previews carry everything inside them and send nothing. Only the live build connects the two application forms.
@@ -27,6 +27,10 @@ const PAGES = {
     description: 'Apply to be on Pitch Your Brand, the YouTube show for beauty and wellness founders, hosted by Stavros Kyriacou.',
     share: ['share-pitch-your-brand.jpg', 'A founder on stage in a spotlight, facing an audience, with the words “Pitch Your Brand”.'],
     form: ['show-form', '/api/apply'] },
+  about: { file: 'about.html', id: 'about', address: '/about', output: 'about.html',
+    title: 'About | RTUL BRANDS',
+    description: 'RTUL BRANDS is a marketing and incubation partner for wellness, fitness, and beauty brands. Meet the team.',
+    share: ['share.jpg', 'The words “Build your brand. Grow with purpose.” wiped clear on a fogged, deep teal glass.'] },
   missing: { file: '404.html', id: 'missing', address: null, output: '404.html',
     title: 'Page not found | RTUL BRANDS',
     description: 'This page doesn’t exist.' },
@@ -68,6 +72,12 @@ const IMAGES = {
   __IMG_OMO_LOGO__: 'assets/omo-logo.png',
   __IMG_OMO_PHOTO__: 'assets/omo-photo.jpg',
   __IMG_STAGE__: 'assets/stage-photo.jpg',
+  __IMG_ABOUT_SALON__: 'assets/about-salon.jpg',
+  __IMG_ABOUT_HALL__: 'assets/about-hall.jpg',
+  __IMG_ABOUT_SKINCARE__: 'assets/about-skincare.jpg',
+  __IMG_ABOUT_CHAIRS__: 'assets/about-chairs.jpg',
+  __IMG_TEAM_STAVROS__: 'assets/team-stavros.jpg',
+  __IMG_TEAM_GEORGIA__: 'assets/team-georgia.jpg',
 };
 // The song, once there is one (tools/prepare_song.sh makes both files). Without it the sound button stays hidden.
 const SONG_PREVIEW = 'assets/music.mp3';
@@ -88,21 +98,21 @@ const finish = (html) => {
   return html;
 };
 
-// The pages named in carries, opening on the first one listed in opens.
+// The pages named in carries, opening on the one named in opens.
 function page(carries, opens) {
   let html = skeleton;
   html = swap(html, '__TITLE__', PAGES[opens].title);
   html = swap(html, '__DESCRIPTION__', PAGES[opens].description);
-  html = swap(html, '<!--__PAGES__-->', carries.map((name) => parts[name]).join('\n\n'));
+  html = swap(html, '<!--__PAGES__-->', carries.map((name) => {
+    const [tag] = parts[name].match(/<main [^>]*>/);
+    const shown = tag.replace(/ hidden>$/, '>');
+    return parts[name].replace(tag, () => (name === opens ? shown : shown.replace(/>$/, ' hidden>')));
+  }).join('\n\n'));
   html = swap(html, '<!--__LOGO_SYMBOL__-->', symbol);
-  if (opens !== 'home') html = swap(html, 'href="#main" data-skip', `href="#${PAGES[opens].id}" data-skip`);
-  if (opens === 'show') {
-    html = swap(html, /(<main [^>]*data-page="show"[^>]*) hidden>/, (whole, start) => `${start}>`);
-    html = swap(html, /(<a [^>]*data-for="show") hidden>/g, (whole, start) => `${start}>`, true);
-    html = swap(html, /(<a [^>]*data-for="home")>/g, (whole, start) => `${start} hidden>`, true);
-    if (carries.includes('home')) html = swap(html, /(<main [^>]*data-page="home"[^>]*)>/, (whole, start) => `${start} hidden>`);
-    html = swap(html, /data-opens="show"/g, 'data-opens="show" aria-current="page"', true);
-  }
+  html = swap(html, 'href="#main" data-skip', `href="#${PAGES[opens].id}" data-skip`);
+  // The header's button is for the page on screen, and its link in the nav is marked.
+  html = swap(html, /(<a [^>]*data-for="([^"]*)")(?: hidden)?>/g, (whole, start, pages) => `${start}${pages.split(' ').includes(opens) ? '' : ' hidden'}>`, true);
+  html = html.replaceAll(`data-opens="${opens}"`, `data-opens="${opens}" aria-current="page"`);
   return html;
 }
 
@@ -110,9 +120,9 @@ function page(carries, opens) {
 
 const b64 = (file) => fs.readFileSync(p(file)).toString('base64');
 function preview(opens) {
-  let html = page(['home', 'show'], opens);
+  let html = page(['home', 'about', 'show'], opens);
   html = swap(html, '<!--__HEAD__-->\n', '');
-  for (const [marker, file] of Object.entries(IMAGES)) html = swap(html, marker, `data:image/${file.endsWith('png') ? 'png' : 'jpeg'};base64,${b64(file)}`);
+  for (const [marker, file] of Object.entries(IMAGES)) html = swap(html, marker, `data:image/${file.endsWith('png') ? 'png' : 'jpeg'};base64,${b64(file)}`, true);
   if (fs.existsSync(p(SONG_PREVIEW))) html = swap(html, '__MUSIC__', b64(SONG_PREVIEW));
   else html = swap(html, /\n?<script type="text\/plain" id="site-music-data"[^>]*>__MUSIC__<\/script>/, '');
   html = swap(html, '/*__CSS__*/', css);
@@ -140,9 +150,8 @@ function livePage(name, script) {
   const { title, description, address, share, form } = PAGES[name];
   let html = page([name], name);
 
-  // The other pages' buttons go, except where this page has none of its own: then the homepage's stay.
-  const keep = name === 'missing' ? 'home' : name;
-  html = swap(html, new RegExp(`\\s*<a [^>]*data-for="(?!${keep}")[^"]*"[^>]*>[^<]*</a>`, 'g'), '', true);
+  // The other pages' buttons go.
+  html = swap(html, /\s*<a [^>]*data-for="[^"]*" hidden>[^<]*<\/a>/g, '', true);
   // Links to a place on another page get that page's address.
   html = html.replace(/(<a\s[^>]*?)href="#([^"]*)"/g, (whole, start, id) => {
     if (id === 'top') return name === 'home' ? whole : `${start}href="${PAGES.home.address}"`;
@@ -159,10 +168,13 @@ function livePage(name, script) {
     html = swap(html, '</form>', '<div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="_trap" tabindex="-1" autocomplete="off"></label></div>\n</form>');
   }
 
-  for (const [marker, file] of Object.entries(IMAGES)) if (html.includes(marker)) html = swap(html, marker, asset(file));
+  for (const [marker, file] of Object.entries(IMAGES)) if (html.includes(marker)) html = swap(html, marker, asset(file), true);
   html = swap(html, /\n?<script type="text\/plain" id="site-music-data"[^>]*>__MUSIC__<\/script>/, '');
   if (fs.existsSync(p(SONG_LIVE))) html = swap(html, '<audio id="site-music"', `<audio id="site-music" data-src="${asset(SONG_LIVE, 'house-02.mp3')}"`);
+  // The first photo of a page loads right away; the ones further down wait until they are nearly in view.
   if (name === 'show') html = swap(html, 'class="stage-img"', 'class="stage-img" fetchpriority="high"');
+  let photos = name === 'home' ? 1 : 0;
+  html = html.replace(/<img (?=[^>]*decoding="async"|[^>]*class="slide-logo)/g, (tag) => (photos++ ? '<img loading="lazy" ' : tag));
 
   const head = address ? [
     `<link rel="canonical" href="${SITE}${address}">`,

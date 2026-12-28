@@ -64,10 +64,10 @@
 
   /* ------------------------------------------------------------------
      Pages
-     On the live site the homepage and the Pitch Your Brand page have their
-     own addresses. This preview carries both in one file and shows one at a
-     time, so the links between them work here too. When the file holds a
-     single page, none of this has anything to do.
+     On the live site every page has its own address. A preview carries them
+     all in one file and shows one at a time, so the links between them work
+     there too. When the file holds a single page, none of this has anything
+     to do.
      ------------------------------------------------------------------ */
   var pages = Array.prototype.slice.call(doc.querySelectorAll('[data-page]'));
   var arrival = null;        // the page shown when the file is opened
@@ -94,7 +94,7 @@
     var name = page.getAttribute('data-page');
     pages.forEach(function (other) { other.hidden = other !== page; });
     Array.prototype.forEach.call(doc.querySelectorAll('[data-for]'), function (el) {
-      el.hidden = el.getAttribute('data-for') !== name;
+      el.hidden = el.getAttribute('data-for').split(' ').indexOf(name) < 0;
     });
     Array.prototype.forEach.call(doc.querySelectorAll('[data-opens]'), function (el) {
       if (el.getAttribute('data-opens') === name) el.setAttribute('aria-current', 'page');
@@ -944,60 +944,65 @@
   })();
 
   /* ------------------------------------------------------------------
-     Swipe portfolio
-     The brands sit side by side in a scrolling strip: swipe it, drag it with
-     a trackpad, use the arrow buttons, or the arrow keys when it has focus.
+     Swipe strips: the portfolio, and the two on the About page
+     Things sit side by side in a scrolling strip: swipe it, drag it with a
+     trackpad, use the arrow buttons, or the arrow keys when it has focus.
      Without this script it is still an ordinary sideways-scrolling strip.
      ------------------------------------------------------------------ */
-  (function () {
-    var reel = doc.querySelector('[data-reel]');
-    if (!reel) return;
+  function setUpReel(reel) {
     var track = reel.querySelector('[data-reel-track]');
     var prev = reel.querySelector('[data-reel-prev]');
     var next = reel.querySelector('[data-reel-next]');
     var nowEl = reel.querySelector('[data-reel-now]');
     var slides = track.children;
-    var index = 0;
+    var stops = [0];           // the places the strip can come to rest, from left to right
+    var at = 0;                // the one it is at
     var pending = 0;
+
+    // A slide comes to rest at the left edge. Where the strip runs out first, the last few share its end.
+    function measure() {
+      var end = track.scrollWidth - track.clientWidth;
+      stops = [];
+      for (var i = 0; i < slides.length; i++) {
+        var stop = Math.min(slides[i].offsetLeft, end);
+        if (!stops.length || stop > stops[stops.length - 1] + 2) stops.push(stop);
+      }
+    }
 
     function update() {
       pending = 0;
-      if (!track.clientWidth) return;            // the homepage is off screen
+      if (!track.clientWidth) return;            // its page is off screen
+      measure();
       var left = track.scrollLeft;
-      var best = 0;
-      var bestGap = Infinity;
-      for (var i = 0; i < slides.length; i++) {
-        var gap = Math.abs(slides[i].offsetLeft - left);
-        if (gap < bestGap) { bestGap = gap; best = i; }
-      }
-      // The last slide cannot reach the left edge; at the end of the strip it is the current one.
-      if (left + track.clientWidth >= track.scrollWidth - 2 && left > 2) best = slides.length - 1;
-      index = best;
+      at = 0;
+      for (var i = 1; i < stops.length; i++) if (Math.abs(stops[i] - left) < Math.abs(stops[at] - left)) at = i;
+      var last = stops.length - 1;
+      if (left >= stops[last] - 2 && left > 2) at = last;
+      // At the end of the strip the last slide is the current one, even if it cannot reach the left edge.
+      var current = at === last && last > 0 ? slides.length - 1 : at;
       // only the brand in front wears its logo, so a neighbour peeking in at the edge never shows half of one
       for (var k = 0; k < slides.length; k++) {
-        if (slides[k].classList.contains('is-current') !== (k === best)) slides[k].classList.toggle('is-current');
+        if (slides[k].classList.contains('is-current') !== (k === current)) slides[k].classList.toggle('is-current');
       }
-      if (nowEl && nowEl.textContent !== String(best + 1)) nowEl.textContent = String(best + 1);
-      var atStart = best === 0;
-      var atEnd = best === slides.length - 1;
+      if (nowEl && nowEl.textContent !== String(current + 1)) nowEl.textContent = String(current + 1);
       // keep keyboard focus on a live button when the one in use switches off
-      if (atStart && doc.activeElement === prev) next.focus();
-      if (atEnd && doc.activeElement === next) prev.focus();
-      prev.disabled = atStart;
-      next.disabled = atEnd;
+      if (at === 0 && doc.activeElement === prev && last > 0) next.focus();
+      if (at === last && doc.activeElement === next && last > 0) prev.focus();
+      prev.disabled = at === 0;
+      next.disabled = at === last;
+      reel.classList.toggle('is-still', last === 0);       // everything fits: nothing to step through
     }
 
     function go(to) {
-      to = clamp(to, 0, slides.length - 1);
-      track.scrollTo({ left: slides[to].offsetLeft, behavior: scrollBehavior() });
+      track.scrollTo({ left: stops[clamp(to, 0, stops.length - 1)], behavior: scrollBehavior() });
     }
 
-    prev.addEventListener('click', function () { go(index - 1); });
-    next.addEventListener('click', function () { go(index + 1); });
+    prev.addEventListener('click', function () { go(at - 1); });
+    next.addEventListener('click', function () { go(at + 1); });
     track.addEventListener('keydown', function (event) {
-      var to = event.key === 'ArrowRight' ? index + 1 : event.key === 'ArrowLeft' ? index - 1
-        : event.key === 'Home' ? 0 : event.key === 'End' ? slides.length - 1 : -1;
-      if (to < 0 && event.key !== 'ArrowLeft') return;
+      var to = event.key === 'ArrowRight' ? at + 1 : event.key === 'ArrowLeft' ? at - 1
+        : event.key === 'Home' ? 0 : event.key === 'End' ? stops.length - 1 : null;
+      if (to === null) return;
       event.preventDefault();
       go(to);
     });
@@ -1011,7 +1016,7 @@
 
     /* Dragging with a mouse. (Fingers and trackpads already move the strip themselves.)
        While the mouse holds the strip, scroll snapping is paused so it follows the hand;
-       on release it glides to the nearest brand, and snapping is switched back on. */
+       on release it glides to the nearest slide, and snapping is switched back on. */
     var drag = null;
     var resting = 0;
 
@@ -1023,7 +1028,7 @@
 
     track.addEventListener('pointerdown', function (event) {
       if (event.pointerType !== 'mouse' || event.button !== 0) return;
-      drag = { id: event.pointerId, x: event.clientX, left: track.scrollLeft, from: index, moved: false };
+      drag = { id: event.pointerId, x: event.clientX, left: track.scrollLeft, from: at, moved: false };
     });
 
     track.addEventListener('pointermove', function (event) {
@@ -1049,8 +1054,8 @@
       if (!held.moved) return;
       update();
       var dx = event.clientX - held.x;
-      var to = index;
-      // a short, deliberate drag is enough to turn to the next brand
+      var to = at;
+      // a short, deliberate drag is enough to turn to the next one
       if (to === held.from && Math.abs(dx) > 40) to = held.from + (dx < 0 ? 1 : -1);
       go(to);
       track.classList.remove('is-dragging');
@@ -1059,7 +1064,8 @@
     track.addEventListener('pointerup', release);
     track.addEventListener('pointercancel', release);
     track.addEventListener('scrollend', function () { if (!drag && track.style.scrollSnapType) rest(); });
-  })();
+  }
+  Array.prototype.forEach.call(doc.querySelectorAll('[data-reel]'), setUpReel);
 
   /* ------------------------------------------------------------------
      Music
