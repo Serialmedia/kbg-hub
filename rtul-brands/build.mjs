@@ -28,7 +28,7 @@ const PAGES = {
     form: ['application-form', '/api/partner'] },
   show: { file: 'pitch-your-brand.html', id: 'pitch-your-brand', address: '/pitch-your-brand', output: 'pitch-your-brand.html',
     title: 'Pitch Your Brand | RTUL BRANDS',
-    description: 'Apply to be on Pitch Your Brand, the YouTube show for beauty and wellness founders, hosted by Stavros Kyriacou.',
+    description: 'The YouTube show for beauty and wellness founders, hosted by Stavros Kyriacou. The Season 1 winner gets a $50K investment, subject to due diligence.',
     share: ['share-pitch-your-brand.jpg', 'A founder on stage in a spotlight, facing an audience, with the words “Pitch Your Brand”.'],
     form: ['show-form', '/api/apply'] },
   about: { file: 'about.html', id: 'about', address: '/about', output: 'about.html',
@@ -64,8 +64,9 @@ const script = async (minify) => {
 };
 const js = await script(false);
 const liveJs = await script(true);
-// Links to the client portal are only there once it is.
-const skeleton = read('src', 'index.html').replace(/[ \t]*<!--portal-->([\s\S]*?)<!--\/portal-->\n/g, (whole, link) => (PORTAL === 'live' && process.env.PORTAL_LINKS !== 'off' ? `${link}\n` : ''));
+// Links to the client portal are only there once it is, and never in the previews, which don't have it.
+const LOGIN = PORTAL === 'live' && process.env.PORTAL_LINKS !== 'off';
+const skeleton = (login) => read('src', 'index.html').replace(/[ \t]*<!--portal-->([\s\S]*?)<!--\/portal-->\n/g, (whole, link) => (login ? `${link}\n` : ''));
 const parts = Object.fromEntries(Object.entries(PAGES).map(([name, page]) => [name, read('src', page.file).trim()]));
 const homeOf = {};       // which page an id is on
 for (const [name, html] of Object.entries(parts)) for (const [, id] of html.matchAll(/\sid="([^"]+)"/g)) homeOf[id] = name;
@@ -114,8 +115,8 @@ const finish = (html) => {
 };
 
 // The pages named in carries, opening on the one named in opens.
-function page(carries, opens) {
-  let html = skeleton;
+function page(carries, opens, login = false) {
+  let html = skeleton(login);
   html = swap(html, '__TITLE__', PAGES[opens].title);
   html = swap(html, '__DESCRIPTION__', PAGES[opens].description);
   html = swap(html, '<!--__PAGES__-->', carries.map((name) => {
@@ -164,7 +165,7 @@ function asset(file, name = path.basename(file)) {
 const version = createHash('sha256').update(css + liveJs).digest('hex').slice(0, 10);
 function livePage(name) {
   const { title, description, address, share, form } = PAGES[name];
-  let html = page([name], name);
+  let html = page([name], name, LOGIN);
 
   // The other pages' buttons go.
   html = swap(html, /\s*<a [^>]*data-for="[^"]*" hidden>[^<]*<\/a>/g, '', true);

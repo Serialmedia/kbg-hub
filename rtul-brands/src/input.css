@@ -308,7 +308,8 @@
   /* ---------- Pitch Your Brand: the stage behind the glass ----------
      The founder stands at 45% of the photo's width. On phones the photo is as tall as the band and slides so
      he stands at the right, clear of the title; on wider screens it spans the band and shows the camera too. */
-  .zone--stage { display: grid; align-items: center; min-height: clamp(17rem, 78svh - 14.2rem, 27.5rem); }
+  .zone--stage { display: grid; align-items: center; min-height: clamp(15.5rem, 78svh - 18rem, 27.5rem); }
+  .zone--stage .display { font-size: clamp(3.1rem, min(17.2vw, 9svh), 4.25rem); }
   .zone--stage .display .s { width: fit-content; }
   .zone--stage .display .l { display: block; }
   .stage-img {
@@ -322,15 +323,29 @@
   .stage-lights { top: 2%; height: 24%; }
   .stage-floor { bottom: 6%; height: 34%; }
   @media (min-width: 48rem) {
-    .zone--stage { min-height: min(40vw, 62svh); }
-    .zone--stage .display { font-size: clamp(3.5rem, min(11.4vw, 15svh), 9.25rem); }
+    .zone--stage { min-height: min(38vw, 54svh); padding-block: 2.5rem 3.5rem; }
+    .zone--stage .display { font-size: clamp(3.5rem, min(11.4vw, 13.5svh), 9.25rem); }
     .stage-img {
       top: 50%; left: max(-6%, 4.6% - 9.4rem); width: 115%; min-width: 0; height: auto; transform: translateY(-38%);
       -webkit-mask-image: none; mask-image: none;
     }
   }
+  @media (min-width: 64rem) { .stage-img { transform: translateY(-35%); } }    /* low enough to keep the light in the picture */
 
-  /* the host's credit, right under the title */
+  /* right under the title: what the winner gets, its condition, and the button; then the host's credit */
+  .prize { display: grid; gap: 0.5rem; }
+  .prize-line { max-width: 23rem; font: 300 clamp(1.75rem, 8.2vw, 2.25rem)/1.06 var(--font-serif); letter-spacing: -0.025em; text-wrap: balance; }
+  .prize-terms { font-size: 0.9375rem; line-height: 1.45; text-wrap: balance; }
+  .hero-foot--show .cta-row { margin-top: 1.25rem; }
+  .hero-foot--show .host { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  @media (min-width: 48rem) {
+    .hero-foot--show { grid-template-columns: 1.2fr 1fr; align-items: start; }
+    .prize-line { max-width: none; font-size: clamp(2.125rem, 3.35vw, 3rem); }
+    .prize-terms { font-size: 1.125rem; }
+    .hero-foot--show .cta-row { margin-top: 1.625rem; }
+    .hero-foot--show .host { margin-top: 0.375rem; padding: 0.125rem 0 0.25rem 2.5rem; border-top: 0; border-left: 1px solid var(--line); }
+  }
+
   .host { display: grid; gap: 0.3125rem; }
   .host-more { display: block; margin-top: 0.125rem; max-width: 27rem; font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
   .host-name { font: 300 clamp(1.375rem, 6.6vw, 1.75rem)/1.15 var(--font-serif); letter-spacing: -0.02em; }
