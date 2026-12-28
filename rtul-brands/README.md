@@ -42,8 +42,8 @@ One page that runs as an app (`src/portal/*.jsx`), and one server function behin
 Clients and advisors sign in with a code sent to their email. The function makes its own tables the first time it runs;
 to change them later, add a step at the end of `server/schema.js`.
 
-`PORTAL=live npm run build` builds the site with the portal in it and with the "Client login" links. Without `PORTAL=live`
-both are left out. What it needs at Vercel, under Settings, Environment Variables, for Production:
+`npm run build` builds the site with the portal in it and with the "Client login" links. To leave both out, take `PORTAL=live`
+out of the `build` line in `package.json`. What it needs at Vercel, under Settings, Environment Variables, for Production:
 
 | Name | What it is |
 | --- | --- |
