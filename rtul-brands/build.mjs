@@ -1,0 +1,217 @@
+// Builds the site from src/ (pages, styles, script), assets/ (photos, logos), fonts/ and live/ (what only the live site has).
+//
+//   dist/live/                        the site as it goes live: the folder Vercel serves
+//   dist/rtul-brands-website.html     a preview in one file: both pages, opening on the homepage
+//   dist/pitch-your-brand-page.html   the same preview, opening on the Pitch Your Brand page
+//
+// The previews carry everything inside them and send nothing. Only the live build connects the two application forms.
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import esbuild from 'esbuild';
+
+const root = path.dirname(new URL(import.meta.url).pathname);
+const p = (...parts) => path.join(root, ...parts);
+const read = (...parts) => fs.readFileSync(p(...parts), 'utf8');
+
+const SITE = 'https://rtulbrands.com';
+const PAGES = {
+  home: { file: 'home.html', id: 'main', address: '/', output: 'index.html',
+    title: 'RTUL BRANDS — Marketing &amp; incubation partner',
+    description: 'RTUL BRANDS helps wellness, fitness, and beauty brands grow memberships and subscriptions.',
+    share: ['share.jpg', 'The words “Build your brand. Grow with purpose.” wiped clear on a fogged, deep teal glass.'],
+    form: ['application-form', '/api/partner'] },
+  show: { file: 'pitch-your-brand.html', id: 'pitch-your-brand', address: '/pitch-your-brand', output: 'pitch-your-brand.html',
+    title: 'Pitch Your Brand | RTUL BRANDS',
+    description: 'Apply to be on Pitch Your Brand, the YouTube show for beauty and wellness founders, hosted by Stavros Kyriacou.',
+    share: ['share-pitch-your-brand.jpg', 'A founder on stage in a spotlight, facing an audience, with the words “Pitch Your Brand”.'],
+    form: ['show-form', '/api/apply'] },
+  missing: { file: '404.html', id: 'missing', address: null, output: '404.html',
+    title: 'Page not found | RTUL BRANDS',
+    description: 'This page doesn’t exist.' },
+};
+
+/* ---- The pieces ---- */
+
+// Tailwind -> CSS
+execFileSync(p('node_modules', '.bin', 'tailwindcss'),
+  ['-i', p('src', 'input.css'), '-o', p('build', 'tailwind.css'), '--minify'],
+  { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
+const css = read('build', 'tailwind.css').trim();
+
+// Logo symbol (traced from the supplied PNG by tools/trace_logo.py)
+const logo = JSON.parse(read('build', 'rtul-wordmark.json'));
+const symbol =
+  `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">` +
+  `<symbol id="rtul-wordmark" viewBox="${logo.viewBox}"><path fill="currentColor" fill-rule="evenodd" d="${logo.d}"/></symbol></svg>`;
+
+const js = read('src', 'app.js').trim();
+const skeleton = read('src', 'index.html');
+const parts = Object.fromEntries(Object.entries(PAGES).map(([name, page]) => [name, read('src', page.file).trim()]));
+const homeOf = {};       // which page an id is on
+for (const [name, html] of Object.entries(parts)) for (const [, id] of html.matchAll(/\sid="([^"]+)"/g)) homeOf[id] = name;
+
+// Fonts (SIL Open Font License). Fraunces is cut down to the three static styles the page uses (tools/make_fonts.py).
+const FONTS = [
+  // family, style, weight, file, needed at once, while it loads: 'block' waits a moment, 'swap' shows a system font
+  ['Fraunces', 'normal', '300', 'fonts/fraunces-display-normal.woff2', true, 'block'],
+  ['Fraunces', 'italic', '300', 'fonts/fraunces-display-italic.woff2', true, 'block'],
+  ['Fraunces Text', 'italic', '400', 'fonts/fraunces-text-italic.woff2', false, 'block'],
+  ['Instrument Sans', 'normal', '400 700', 'fonts/instrument-sans.woff2', true, 'swap'],
+];
+const IMAGES = {
+  __IMG_OMORFIA_PHOTO__: 'assets/omorfia-photo.jpg',
+  __IMG_OMORFIA_LOGO__: 'assets/omorfia-logo.png',
+  __IMG_KYRIACOU_PHOTO__: 'assets/kyriacou-photo.jpg',
+  __IMG_KYRIACOU_LOGO__: 'assets/kyriacou-logo.png',
+  __IMG_OMO_LOGO__: 'assets/omo-logo.png',
+  __IMG_OMO_PHOTO__: 'assets/omo-photo.jpg',
+  __IMG_STAGE__: 'assets/stage-photo.jpg',
+};
+// The song, once there is one (tools/prepare_song.sh makes both files). Without it the sound button stays hidden.
+const SONG_PREVIEW = 'assets/music.mp3';
+const SONG_LIVE = process.env.SONG_LIVE || 'assets/music-live.mp3';
+
+const face = ([family, style, weight], src, display) =>
+  `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:${display};src:url(${src}) format("woff2")}`;
+
+// Function replacers, so "$" in the payloads is never treated specially. Every replacement must find its place.
+const swap = (html, from, to, all = false) => {
+  if (!(from instanceof RegExp ? html.search(from) >= 0 : html.includes(from))) throw new Error(`nothing to replace: ${from}`);
+  const put = typeof to === 'function' ? to : () => to;
+  return all ? html.replaceAll(from, put) : html.replace(from, put);
+};
+const finish = (html) => {
+  const left = html.match(/__[A-Z][A-Z_]+__/);
+  if (left) throw new Error(`marker left behind: ${left[0]}`);
+  return html;
+};
+
+// The pages named in carries, opening on the first one listed in opens.
+function page(carries, opens) {
+  let html = skeleton;
+  html = swap(html, '__TITLE__', PAGES[opens].title);
+  html = swap(html, '__DESCRIPTION__', PAGES[opens].description);
+  html = swap(html, '<!--__PAGES__-->', carries.map((name) => parts[name]).join('\n\n'));
+  html = swap(html, '<!--__LOGO_SYMBOL__-->', symbol);
+  if (opens !== 'home') html = swap(html, 'href="#main" data-skip', `href="#${PAGES[opens].id}" data-skip`);
+  if (opens === 'show') {
+    html = swap(html, /(<main [^>]*data-page="show"[^>]*) hidden>/, (whole, start) => `${start}>`);
+    html = swap(html, /(<a [^>]*data-for="show") hidden>/g, (whole, start) => `${start}>`, true);
+    html = swap(html, /(<a [^>]*data-for="home")>/g, (whole, start) => `${start} hidden>`, true);
+    if (carries.includes('home')) html = swap(html, /(<main [^>]*data-page="home"[^>]*)>/, (whole, start) => `${start} hidden>`);
+    html = swap(html, /data-opens="show"/g, 'data-opens="show" aria-current="page"', true);
+  }
+  return html;
+}
+
+/* ---- The previews: one file each ---- */
+
+const b64 = (file) => fs.readFileSync(p(file)).toString('base64');
+function preview(opens) {
+  let html = page(['home', 'show'], opens);
+  html = swap(html, '<!--__HEAD__-->\n', '');
+  for (const [marker, file] of Object.entries(IMAGES)) html = swap(html, marker, `data:image/${file.endsWith('png') ? 'png' : 'jpeg'};base64,${b64(file)}`);
+  if (fs.existsSync(p(SONG_PREVIEW))) html = swap(html, '__MUSIC__', b64(SONG_PREVIEW));
+  else html = swap(html, /\n?<script type="text\/plain" id="site-music-data"[^>]*>__MUSIC__<\/script>/, '');
+  html = swap(html, '/*__CSS__*/', css);
+  html = swap(html, '/*__FONTS__*/', '\n' + FONTS.map((font) => face(font, `data:font/woff2;base64,${b64(font[3])}`, 'block')).join('\n') + '\n');
+  html = swap(html, '/*__JS__*/', js);
+  return finish(html);
+}
+
+/* ---- The live site: one page per address, with its fonts, photos and song as separate files ---- */
+
+const live = (...rest) => path.join(process.env.LIVE_OUT ? path.resolve(process.env.LIVE_OUT) : p('dist', 'live'), ...rest);
+const put = (file, data) => { fs.mkdirSync(path.dirname(live(file)), { recursive: true }); fs.writeFileSync(live(file), data); };
+// Files under /assets carry a mark of their content in the name, so browsers can keep them for good.
+const placed = {};
+function asset(file, name = path.basename(file)) {
+  if (placed[file]) return placed[file];
+  const bytes = fs.readFileSync(p(file));
+  const { name: stem, ext } = path.parse(name);
+  const address = `/assets/${stem}-${createHash('sha256').update(bytes).digest('hex').slice(0, 8)}${ext}`;
+  put(address, bytes);
+  return (placed[file] = address);
+}
+
+function livePage(name, script) {
+  const { title, description, address, share, form } = PAGES[name];
+  let html = page([name], name);
+
+  // The other pages' buttons go, except where this page has none of its own: then the homepage's stay.
+  const keep = name === 'missing' ? 'home' : name;
+  html = swap(html, new RegExp(`\\s*<a [^>]*data-for="(?!${keep}")[^"]*"[^>]*>[^<]*</a>`, 'g'), '', true);
+  // Links to a place on another page get that page's address.
+  html = html.replace(/(<a\s[^>]*?)href="#([^"]*)"/g, (whole, start, id) => {
+    if (id === 'top') return name === 'home' ? whole : `${start}href="${PAGES.home.address}"`;
+    const other = homeOf[id];
+    if (!other) throw new Error(`link to nowhere: #${id}`);
+    if (other === name) return whole;
+    return `${start}href="${PAGES[other].address}${id === PAGES[other].id ? '' : '#' + id}"`;
+  });
+
+  // Connect the form: where its answers go, and a box only robots fill in.
+  if (form) {
+    html = swap(html, `<form id="${form[0]}" method="post"`, `<form id="${form[0]}" method="post" data-endpoint="${form[1]}"`);
+    html = swap(html, /\s*<p class="form-note"[^>]*data-form-note>[^<]*<\/p>/, '\n<noscript><p class="form-note">This form needs JavaScript. Turn it on in your browser to apply.</p></noscript>');
+    html = swap(html, '</form>', '<div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="_trap" tabindex="-1" autocomplete="off"></label></div>\n</form>');
+  }
+
+  for (const [marker, file] of Object.entries(IMAGES)) if (html.includes(marker)) html = swap(html, marker, asset(file));
+  html = swap(html, /\n?<script type="text\/plain" id="site-music-data"[^>]*>__MUSIC__<\/script>/, '');
+  if (fs.existsSync(p(SONG_LIVE))) html = swap(html, '<audio id="site-music"', `<audio id="site-music" data-src="${asset(SONG_LIVE, 'house-02.mp3')}"`);
+  if (name === 'show') html = swap(html, 'class="stage-img"', 'class="stage-img" fetchpriority="high"');
+
+  const head = address ? [
+    `<link rel="canonical" href="${SITE}${address}">`,
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="RTUL BRANDS">',
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${description}">`,
+    `<meta property="og:url" content="${SITE}${address}">`,
+    `<meta property="og:image" content="${SITE}/${share[0]}">`,
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    `<meta property="og:image:alt" content="${share[1]}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
+  ] : ['<meta name="robots" content="noindex">'];
+  head.push(
+    '<link rel="icon" href="/favicon.ico" sizes="32x32">',
+    '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+    ...FONTS.filter((font) => font[4]).map((font) => `<link rel="preload" href="${asset(font[3])}" as="font" type="font/woff2" crossorigin>`));
+  if (name === 'home') head.push(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'RTUL BRANDS', url: SITE + '/' })}</script>`);
+  html = swap(html, '<!--__HEAD__-->', head.join('\n'));
+
+  // Notes for whoever edits the source stay in the source.
+  html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/[ \t]*\n\s*/g, '\n').trim() + '\n';
+  html = swap(html, '/*__CSS__*/', css);
+  html = swap(html, '/*__FONTS__*/', FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''));
+  html = swap(html, '/*__JS__*/', script);
+  return finish(html);
+}
+
+/* ---- Write everything ---- */
+
+const kb = (n) => (n / 1024).toFixed(0) + ' KB';
+if (!process.env.LIVE_OUT) {
+  for (const [file, opens] of [['rtul-brands-website.html', 'home'], ['pitch-your-brand-page.html', 'show']]) {
+    const html = preview(opens);
+    fs.mkdirSync(p('dist'), { recursive: true });
+    fs.writeFileSync(p('dist', file), html);
+    console.log(`dist/${file}  ${kb(html.length)}`);
+  }
+}
+
+fs.rmSync(live(), { recursive: true, force: true });
+fs.cpSync(p('live'), live(), { recursive: true });
+const script = (await esbuild.transform(js, { minify: true, target: 'es2017', legalComments: 'none' })).code.trim();
+if (script.includes('</script')) throw new Error('the script would end early');
+for (const name of Object.keys(PAGES)) {
+  const html = livePage(name, script);
+  put(PAGES[name].output, html);
+  console.log(`${path.relative(root, live(PAGES[name].output))}  ${kb(html.length)}`);
+}
+console.log(`(css ${kb(css.length)}, script ${kb(script.length)}, song: ${fs.existsSync(p(SONG_LIVE)) ? 'yes' : 'not yet'})`);

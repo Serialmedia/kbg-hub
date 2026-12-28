@@ -1,0 +1,53 @@
+// Makes the pictures that show when a link is shared (live/share*.jpg) and the site's icons, from the built live site
+// and the traced wordmark. Run after `node build.mjs`, then build again so they are copied along.
+import { launch } from '../qa/pw.mjs'; import { serve } from '../qa/live/server.mjs';
+import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'), tmp = fs.mkdtempSync('/tmp/share-');
+const site = await serve(path.join(root, 'dist/live'), { google: () => { throw new Error('nothing is sent here'); } });
+const browser = await launch();
+
+const shared = `.site-head{position:absolute!important;inset:0 0 auto 0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+  .site-head .nav,.site-head button,.mobile-menu,.hero .sc,.cta-row,.site-foot{display:none!important}
+  .site-head .bar{height:118px!important}
+  .lockup-mark{width:216px!important;height:auto!important}.lockup-rule{height:34px!important;margin-inline:22px!important}.lockup-word{font-size:19px!important}
+  .hero{padding-top:118px!important}.hero .zone{margin:0!important}
+  .hero-foot{display:block!important;margin-top:0!important;padding-top:24px!important}`;
+const CARDS = {
+  'share.jpg': { address: '/', wait: 9000, css: shared + `
+    .hero .display{font-size:132px!important}
+    .hero .lead{font-size:29px!important;line-height:1.3!important;max-width:760px!important}` },
+  'share-pitch-your-brand.jpg': { address: '/pitch-your-brand', wait: 6500, css: shared + `
+    .hero .zone--stage{min-height:0!important;height:392px!important;padding-block:0!important}
+    .hero .display{font-size:112px!important}
+    .hero-foot{padding-top:20px!important}
+    .host-name{font-size:38px!important}.host-role{font-size:22px!important}` },
+};
+for (const [file, card] of Object.entries(CARDS)) {
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 }); const page = await ctx.newPage();
+  await page.addInitScript((css) => { const add = () => { const s = document.createElement('style'); s.textContent = css; document.head.append(s); }; document.head ? add() : new MutationObserver((_, o) => { if (document.head) { o.disconnect(); add(); } }).observe(document, { childList: true, subtree: true }); }, card.css);
+  await page.goto(site.url + card.address); await page.waitForTimeout(card.wait);
+  await page.screenshot({ path: path.join(tmp, file + '.png') }); await ctx.close();
+}
+
+// The R of the wordmark is its second shape; it sits in x 0–180, y 0–96.
+const logo = JSON.parse(fs.readFileSync(path.join(root, 'build/rtul-wordmark.json'), 'utf8'));
+const letter = logo.d.split(/(?=M)/).find((part) => part.startsWith('M0.25 0.86'));
+if (!letter) throw new Error('the R was not found in the wordmark');
+const icon = (radius, width) => { const k = width / 180; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="${radius}" fill="#0d4147"/><path transform="translate(${(512 - width) / 2} ${((512 - 96.2 * k) / 2).toFixed(1)}) scale(${k.toFixed(4)})" fill="#f1fbf8" fill-rule="evenodd" d="${letter.trim()}"/></svg>`; };
+fs.writeFileSync(path.join(root, 'live/favicon.svg'), icon(112, 404) + '\n');
+for (const [name, size, svg] of [['icon-180', 180, icon(0, 350)], ['icon-48', 48, icon(112, 420)], ['icon-32', 32, icon(112, 432)], ['icon-16', 16, icon(96, 452)]]) {
+  const ctx = await browser.newContext({ viewport: { width: size, height: size }, deviceScaleFactor: 4 }); const page = await ctx.newPage();
+  await page.setContent(`<style>html,body{margin:0;background:transparent}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`); await page.screenshot({ path: path.join(tmp, name + '.png'), omitBackground: true }); await ctx.close();
+}
+await browser.close(); site.close();
+execFileSync('python3', ['-c', `
+import sys
+from PIL import Image
+tmp, live = sys.argv[1], sys.argv[2]
+for f in ('share.jpg', 'share-pitch-your-brand.jpg'):
+    Image.open(f'{tmp}/{f}.png').convert('RGB').resize((1200, 630), Image.LANCZOS).save(f'{live}/{f}', quality=88, subsampling=0, progressive=True)
+Image.open(f'{tmp}/icon-180.png').convert('RGB').resize((180, 180), Image.LANCZOS).save(f'{live}/apple-touch-icon.png')
+sizes = [Image.open(f'{tmp}/icon-{n}.png').convert('RGBA').resize((n, n), Image.LANCZOS) for n in (48, 32, 16)]
+sizes[0].save(f'{live}/favicon.ico', sizes=[(48, 48), (32, 32), (16, 16)], append_images=sizes[1:])
+`, tmp, path.join(root, 'live')]);
+console.log(fs.readdirSync(path.join(root, 'live')).map((f) => `${f} ${fs.statSync(path.join(root, 'live', f)).size}`).join('\n'));

@@ -1,0 +1,17 @@
+{
+  "name": "rtul-brands",
+  "private": true,
+  "description": "The source of rtulbrands.com",
+  "scripts": {
+    "build": "LIVE_OUT=../pitch-your-brand node build.mjs",
+    "preview": "node build.mjs",
+    "test": "node build.mjs && node qa/live/test.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "@vercel/routing-utils": "6.6.6",
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "tailwindcss": "4.3.5"
+  }
+}

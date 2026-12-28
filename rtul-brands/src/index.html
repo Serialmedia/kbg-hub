@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="description" content="__DESCRIPTION__">
+<meta name="theme-color" content="#e8f1ee">
+<meta name="color-scheme" content="light">
+<!--__HEAD__-->
+<script>document.documentElement.classList.add('js');</script>
+<style>/*__CSS__*/</style>
+<style>/*__FONTS__*/</style>
+</head>
+<body>
+
+<!-- RTUL wordmark, traced from the supplied logo. Drawn once here, reused in the header and footer. -->
+<!--__LOGO_SYMBOL__-->
+
+<a class="skip-link" href="#main" data-skip>Skip to content</a>
+
+<!-- 1. Header -->
+<header class="site-head" data-header>
+  <div class="wrap bar">
+    <a class="lockup" href="#top" aria-label="RTUL BRANDS home">
+      <svg class="lockup-mark" viewBox="0 0 651 98" aria-hidden="true" focusable="false"><use href="#rtul-wordmark" width="651" height="98"/></svg>
+      <span class="lockup-rule" aria-hidden="true"></span>
+      <span class="lockup-word" aria-hidden="true">Brands</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <a class="nav-link" href="#partnerships">Partnerships</a>
+      <a class="nav-link" href="#brands">Our brands</a>
+      <a class="nav-link" href="#pitch-your-brand" data-opens="show">YouTube show</a>
+      <a class="btn btn--sm" href="#apply" data-for="home">Apply to pitch</a>
+      <a class="btn btn--sm" href="#show-apply" data-for="show" hidden>Apply to be on the show</a>
+    </nav>
+
+    <!-- Music: off until the visitor turns it on. -->
+    <button class="sound" id="sound-toggle" type="button" aria-pressed="false" hidden>
+      <span class="sound-text"><span class="sound-label">Sound</span> <span class="sound-state" aria-hidden="true" data-sound-state>off</span></span>
+      <span class="sound-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/>
+          <g class="sound-x"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g>
+          <g class="sound-waves"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.2 6.5a7.8 7.8 0 0 1 0 11"/></g>
+        </svg>
+      </span>
+    </button>
+
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
+      <span class="menu-word">Menu</span>
+      <span class="menu-icon" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
+    <ul role="list" class="wrap">
+      <li><a href="#partnerships">Partnerships</a></li>
+      <li><a href="#brands">Our brands</a></li>
+      <li><a href="#pitch-your-brand" data-opens="show"><span class="menu-name">Pitch Your Brand</span> <span class="sc">YouTube show</span></a></li>
+    </ul>
+    <div class="wrap pt-6 pb-7">
+      <a class="btn w-full" href="#apply" data-for="home">Apply to pitch</a>
+      <a class="btn w-full" href="#show-apply" data-for="show" hidden>Apply to be on the show</a>
+    </div>
+  </nav>
+</header>
+
+<!--__PAGES__-->
+
+<!-- 7. Footer -->
+<footer class="site-foot">
+  <div class="wrap foot">
+    <div>
+      <span class="lockup" role="img" aria-label="RTUL BRANDS">
+        <svg class="lockup-mark" viewBox="0 0 651 98" aria-hidden="true" focusable="false"><use href="#rtul-wordmark" width="651" height="98"/></svg>
+        <span class="lockup-rule" aria-hidden="true"></span>
+        <span class="lockup-word" aria-hidden="true">Brands</span>
+      </span>
+    </div>
+    <p>RTUL BRANDS LLC</p>
+    <p>rtulbrands.com</p>
+  </div>
+</footer>
+
+<!-- Site music: off until the visitor turns it on. The live build points the audio element at the song's file;
+     a one-file preview carries the song in the block below. Without a song the sound button stays hidden. -->
+<audio id="site-music" loop preload="none"></audio>
+<script type="text/plain" id="site-music-data" data-lead="0">__MUSIC__</script>
+
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
