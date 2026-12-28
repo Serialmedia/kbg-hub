@@ -91,6 +91,9 @@
 
   /* ---------- Type ---------- */
   .sc { font: 600 0.65625rem/1.3 var(--font-sans); letter-spacing: 0.24em; text-transform: uppercase; }
+  /* a whole sentence in small capitals: a little more air between its lines, a little less between its letters */
+  .sc--line { max-width: 24rem; line-height: 1.65; letter-spacing: 0.18em; text-wrap: balance; }
+  @media (min-width: 48rem) { .sc--line { max-width: none; } }
 
   .display {
     font-family: var(--font-serif); font-weight: 300; line-height: 1; letter-spacing: -0.035em;
