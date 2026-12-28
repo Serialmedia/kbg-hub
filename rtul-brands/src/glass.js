@@ -62,8 +62,9 @@ function drawLine(ctx, line) {
 }
 
 class Glass {
-  constructor(zone) {
+  constructor(zone, whole = false) {
     this.zone = zone;
+    this.whole = whole;        // a whole screen of fog, wiped from top to bottom
     this.name = zone.getAttribute('data-glass');
     this.photo = zone.hasAttribute('data-photo');
     this.sentences = this.photo ? [] : [...zone.querySelectorAll('.s')];
@@ -417,13 +418,13 @@ class Glass {
   /* ---- The page's own wipe: passes of a forearm ---- */
 
   /** How many passes it takes: one a sentence, or three or four down a picture. */
-  count() { return this.photo ? (this.h < 420 ? 3 : 4) : this.sentences.length; }
+  count() { return this.whole ? clamp(Math.round(this.h / 170), 4, 6) : this.photo ? (this.h < 420 ? 3 : 4) : this.sentences.length; }
 
   /** The middle, the reach and the direction of one pass. Null when there is nothing on screen to wipe. */
   pass(index) {
     if (!this.w || this.away()) return null;
     if (this.photo) {
-      const n = this.count(), row = [1, 0, 2, 3][index], step = this.h / n;      // the first goes across the upper middle, where a face would be
+      const n = this.count(), row = this.whole ? index : [1, 0, 2, 3][index], step = this.h / n;      // on a picture the first goes across the upper middle, where a face would be
       return { cy: (row + 0.5) * step, R: step * 0.74, back: index % 2 === 1 };
     }
     const el = this.sentences[index], box = el.getBoundingClientRect();
@@ -485,7 +486,7 @@ class Glass {
     for (let i = 0; i < this.count(); i++) {
       if (this.swept[i]) continue;
       this.sweep(i, instant, wait);
-      wait += this.photo ? 300 : 340;
+      wait += this.whole ? 170 : this.photo ? 300 : 340;
     }
   }
 
@@ -550,10 +551,26 @@ function watchOver(glass) {
   if (sizes) sizes.observe(glass.zone);
 }
 
+function getBrushes() {
+  if (!brushes) brushes = { soft: makeBrush(0.5), broad: makeBrush(0.8), haze: makeBrush(0.12), watched: false };
+}
+
+/** Fill an element with fog and wipe it all away at once, pass after pass. done() is called when it is clear. */
+export function wipeAway(zone, done) {
+  if (reduceMotion.matches) { done(); return; }
+  try {
+    getBrushes();
+    const glass = new Glass(zone, true);
+    if (!glass.w) { done(); return; }
+    glass.onclear = done;
+    glass.sweepAll(false);
+  } catch (error) { done(); }
+}
+
 function lay(root) {
   const zones = [...root.querySelectorAll('[data-glass]')].filter((zone) => !zone.classList.contains('is-ready'));
   if (!zones.length) return;
-  if (!brushes) brushes = { soft: makeBrush(0.5), broad: makeBrush(0.8), haze: makeBrush(0.12), watched: false };
+  getBrushes();
   zones.forEach((zone) => {
     try {
       const glass = new Glass(zone);

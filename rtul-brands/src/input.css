@@ -297,7 +297,7 @@
   /* ---------- Pitch Your Brand: the stage behind the glass ----------
      The founder stands at 45% of the photo's width. On phones the photo is as tall as the band and slides so
      he stands at the right, clear of the title; on wider screens it spans the band and shows the camera too. */
-  .zone--stage { display: grid; align-items: center; min-height: clamp(20rem, 51svh, 27.5rem); }
+  .zone--stage { display: grid; align-items: center; min-height: clamp(17rem, 78svh - 14.2rem, 27.5rem); }
   .zone--stage .display .s { width: fit-content; }
   .zone--stage .display .l { display: block; }
   .stage-img {
@@ -321,11 +321,13 @@
 
   /* the host's credit, right under the title */
   .host { display: grid; gap: 0.3125rem; }
+  .host-more { display: block; margin-top: 0.125rem; max-width: 27rem; font-size: 0.9375rem; line-height: 1.45; text-wrap: pretty; }
   .host-name { font: 300 clamp(1.375rem, 6.6vw, 1.75rem)/1.15 var(--font-serif); letter-spacing: -0.02em; }
   @media (min-width: 48rem) { .host-name { font-size: 1.875rem; } }
   @media (min-width: 64rem) {
     .host-name { font-size: 2.125rem; }
     .host-role { font-size: 1.125rem; }
+    .host-more { font-size: 1rem; }
   }
 
   /* three steps, in order, under the same heavy rule as the portfolio */
@@ -657,8 +659,9 @@
   /* ---------- Footer ---------- */
   .site-foot { border-top: 1px solid var(--line); }
   .foot { display: grid; gap: 1.5rem; padding-block: 2.5rem; }
-  .foot p { font-size: 0.875rem; }
-  @media (min-width: 48rem) { .foot { grid-template-columns: 1fr auto auto; align-items: center; gap: 3rem; padding-block: 3rem; } }
+  .foot-lines { display: grid; gap: 0.375rem; font-size: 0.875rem; }
+  @media (min-width: 48rem) { .foot { padding-block: 3rem; } .foot-lines { display: flex; gap: 2.5rem; } }
+  @media (min-width: 64rem) { .foot { grid-template-columns: 1fr auto; align-items: center; gap: 3rem; } }
 
   /* ---------- Print: no fog ---------- */
   @media print {

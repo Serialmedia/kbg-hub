@@ -28,7 +28,7 @@ const PAGES = {
     form: ['application-form', '/api/partner'] },
   show: { file: 'pitch-your-brand.html', id: 'pitch-your-brand', address: '/pitch-your-brand', output: 'pitch-your-brand.html',
     title: 'Pitch Your Brand | RTUL BRANDS',
-    description: 'Apply to be on Pitch Your Brand, the YouTube show for beauty and wellness founders, hosted by Stavros.',
+    description: 'Apply to be on Pitch Your Brand, the YouTube show for beauty and wellness founders, hosted by Stavros Kyriacou.',
     share: ['share-pitch-your-brand.jpg', 'A founder on stage in a spotlight, facing an audience, with the words “Pitch Your Brand”.'],
     form: ['show-form', '/api/apply'] },
   about: { file: 'about.html', id: 'about', address: '/about', output: 'about.html',
@@ -244,9 +244,9 @@ function portalPage({ head, sheet, fonts, script }) {
   return finish(html);
 }
 async function portalPreview() {
-  const inside = (file) => `data:image/${path.extname(file) === '.webp' ? 'webp' : 'jpeg'};base64,${b64(file)}`;
+  const inside = (file) => `data:image/jpeg;base64,${b64(file)}`;
   return portalPage({
-    head: '', sheet: portalCss().replaceAll('__WIPE_GATE__', inside('assets/wipe-gate.webp')), fonts: FONTS.map((font) => face(font, `data:font/woff2;base64,${b64(font[3])}`, 'block')).join('\n'),
+    head: '', sheet: portalCss(), fonts: FONTS.map((font) => face(font, `data:font/woff2;base64,${b64(font[3])}`, 'block')).join('\n'),
     script: `<script>${await portalScript('preview.jsx', inside)}</script>`,
   });
 }
@@ -257,7 +257,7 @@ async function portalLive() {
   return portalPage({
     head: ['<link rel="icon" href="/favicon.ico" sizes="32x32">', '<link rel="icon" href="/favicon.svg" type="image/svg+xml">', '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
       ...FONTS.filter((font) => font[4]).map((font) => `<link rel="preload" href="${asset(font[3])}" as="font" type="font/woff2" crossorigin>`), ''].join('\n'),
-    sheet: portalCss().replaceAll('__WIPE_GATE__', asset('assets/wipe-gate.webp')), fonts: FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''),
+    sheet: portalCss(), fonts: FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''),
     script: `<script src="${address}"></script>`,
   });
 }

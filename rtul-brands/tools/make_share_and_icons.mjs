@@ -20,7 +20,7 @@ const CARDS = {
     .hero .zone--stage{min-height:0!important;height:392px!important;padding-block:0!important}
     .hero .display{font-size:112px!important}
     .hero-foot{padding-top:20px!important}
-    .host-name{font-size:38px!important}.host-role{font-size:22px!important}` },
+    .host-more{display:none!important}.host-name{font-size:38px!important}.host-role{font-size:22px!important}` },
 };
 for (const [file, card] of Object.entries(CARDS)) {
   const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 }); const page = await ctx.newPage();
