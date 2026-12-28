@@ -1,22 +1,13 @@
-(function () {
-  'use strict';
+// The site's behaviour: the menu, going from page to page, the fogged glass, the swipe strips, the music and the two forms.
+import { clamp, fogUp, layFog, now, reduceMotion } from './glass.js';
 
+(function () {
   var doc = document;
   var win = window;
-  var reduceMotion = win.matchMedia
-    ? win.matchMedia('(prefers-reduced-motion: reduce)')
-    : { matches: false };
+  function nextFrame(fn) { return win.requestAnimationFrame(fn); }
 
   function scrollBehavior() {
     return reduceMotion.matches ? 'auto' : 'smooth';
-  }
-
-  function now() {
-    return win.performance && win.performance.now ? win.performance.now() : Date.now();
-  }
-
-  function clamp(value, low, high) {
-    return value < low ? low : value > high ? high : value;
   }
 
   /* ------------------------------------------------------------------
@@ -64,14 +55,17 @@
 
   /* ------------------------------------------------------------------
      Pages
-     On the live site every page has its own address. A preview carries them
-     all in one file and shows one at a time, so the links between them work
-     there too. When the file holds a single page, none of this has anything
-     to do.
+     Every page has its own address. Going from one to another swaps the page
+     in place instead of loading a new one, so the music never stops. A page
+     that has been open stays in the file, hidden: what was typed in its form
+     is still there on the way back.
+
+     A preview carries every page from the start, and its links are # links.
      ------------------------------------------------------------------ */
+  var root = doc.documentElement;
   var pages = Array.prototype.slice.call(doc.querySelectorAll('[data-page]'));
   var arrival = null;        // the page shown when the file is opened
-  var onOpen = [];           // things to bring up to date when a page comes on screen
+  var onOpen = [fogUp];      // things to bring up to date when a page comes on screen
 
   pages.forEach(function (page) { if (!arrival && !page.hidden) arrival = page; });
 
@@ -82,17 +76,20 @@
 
   // Runs something that scrolls without the page's smooth scrolling.
   function atOnce(move) {
-    var root = doc.documentElement;
     root.style.scrollBehavior = 'auto';
     if (root.offsetHeight >= 0) move();      // reading the height first makes the change above count
     root.style.scrollBehavior = '';
   }
 
-  // Show a page that is not on screen. Returns false when it already is.
+  function onScreen(page) {
+    pages.forEach(function (other) { other.hidden = other !== page; });
+    onOpen.forEach(function (refresh) { refresh(page); });
+  }
+
+  // A preview: show a page that is not on screen. Returns false when it already is.
   function openPage(page) {
     if (!page || !page.hidden) return false;
     var name = page.getAttribute('data-page');
-    pages.forEach(function (other) { other.hidden = other !== page; });
     Array.prototype.forEach.call(doc.querySelectorAll('[data-for]'), function (el) {
       el.hidden = el.getAttribute('data-for').split(' ').indexOf(name) < 0;
     });
@@ -103,13 +100,150 @@
     var skip = doc.querySelector('[data-skip]');
     if (skip) skip.setAttribute('href', '#' + page.id);
     doc.title = page.getAttribute('data-title') || doc.title;
+    onScreen(page);
     atOnce(function () { win.scrollTo(0, 0); });
-    onOpen.forEach(function (refresh) { refresh(page); });
     return true;
   }
 
+  /* ---- The live site ---- */
+
+  var build = root.getAttribute('data-build');                                   // only the live site has these two
+  var addresses = (root.getAttribute('data-pages') || '').split(' ');
+  var known = {};            // by address: the pages that are in the file, and the header as it is on each
+  var coming = {};           // by address: the pages on their way
+  var here = null;
+  var turn = 0;              // counts visits, so a slow page never replaces a later choice
+
+  function tidy(path) { return path.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1'); }
+
+  // The parts around a page that are different on each one. (The sound button is not among them, so it is never touched.)
+  function around(from) {
+    return {
+      title: from.title,
+      nav: from.querySelector('.nav').innerHTML,
+      menu: from.querySelector('.mobile-menu').innerHTML,
+      home: from.querySelector('.site-head .lockup').getAttribute('href'),
+      skip: from.querySelector('[data-skip]').getAttribute('href'),
+      description: from.querySelector('meta[name="description"]').content,
+      canonical: (from.querySelector('link[rel="canonical"]') || { href: '' }).href
+    };
+  }
+
+  function fetchPage(path) {
+    if (known[path]) return Promise.resolve(known[path]);
+    if (coming[path]) return coming[path];
+    var stopper = win.AbortController ? new win.AbortController() : null;
+    var timer = win.setTimeout(function () { if (stopper) stopper.abort(); }, 8000);
+    coming[path] = win.fetch(path, { credentials: 'same-origin', signal: stopper ? stopper.signal : undefined }).then(function (reply) {
+      if (!reply.ok || tidy(new URL(reply.url).pathname) !== path) throw new Error('not a page of this site');
+      return reply.text();
+    }).then(function (html) {
+      var from = new win.DOMParser().parseFromString(html, 'text/html');
+      var page = from.querySelector('[data-page]');
+      // After an update, load the new site whole rather than mix it with the old one.
+      if (!page || from.documentElement.getAttribute('data-build') !== build) throw new Error('the site has been updated');
+      var place = around(from);
+      place.path = path;
+      place.page = doc.importNode(page, true);
+      place.page.hidden = true;
+      here.page.parentNode.insertBefore(place.page, doc.querySelector('.site-foot'));
+      pages.push(place.page);
+      setUpPage(place.page);
+      return (known[path] = place);
+    });
+    coming[path].then(function () { win.clearTimeout(timer); delete coming[path]; }, function () { win.clearTimeout(timer); delete coming[path]; });
+    return coming[path];
+  }
+
+  function show(place) {
+    if (place === here) return;
+    here = place;
+    doc.title = place.title;
+    doc.querySelector('.nav').innerHTML = place.nav;
+    menu.innerHTML = place.menu;
+    doc.querySelector('.site-head .lockup').setAttribute('href', place.home);
+    doc.querySelector('[data-skip]').setAttribute('href', place.skip);
+    doc.querySelector('meta[name="description"]').content = place.description;
+    var canonical = doc.querySelector('link[rel="canonical"]');
+    if (canonical && place.canonical) canonical.href = place.canonical;
+    onScreen(place.page);
+  }
+
+  // leave() runs while the old page is still on screen, arrive() once the new one is.
+  function visit(path, hash, leave, arrive) {
+    var mine = ++turn;
+    fetchPage(path).then(function (place) {
+      if (mine !== turn) return;
+      if (leave) leave();
+      show(place);
+      arrive(place, hash ? doc.getElementById(hash.slice(1)) : null);
+    }).catch(function () {                          // no luck: go there the ordinary way
+      if (mine === turn) win.location.assign(path + hash);
+    });
+  }
+
+  // How far down each page was is kept with its entry in the browser's history, for the way back.
+  function keepPlace() { try { history.replaceState({ y: Math.round(win.pageYOffset) }, ''); } catch (error) { /* the browser limits how often */ } }
+  function placeOurselves() { if (history.scrollRestoration) history.scrollRestoration = 'manual'; }
+
+  function siteLink(target) {
+    var link = target && target.closest ? target.closest('a[href]') : null;
+    if (!link || link.target || link.hasAttribute('download') || link.origin !== win.location.origin) return null;
+    if (link.getAttribute('href').charAt(0) === '#' || addresses.indexOf(tidy(link.pathname)) < 0) return null;
+    return { path: tidy(link.pathname), hash: link.hash };
+  }
+
+  if (build && arrival && win.fetch && win.DOMParser && win.Promise && history.pushState) {
+    here = around(doc);
+    here.path = tidy(win.location.pathname);
+    here.page = arrival;
+    known[here.path] = here;
+
+    // A page starts loading as soon as a finger or the pointer is on its link.
+    ['pointerover', 'touchstart', 'focusin'].forEach(function (kind) {
+      doc.addEventListener(kind, function (event) {
+        var to = siteLink(event.target);
+        if (to) fetchPage(to.path).catch(function () {});
+      }, { passive: true });
+    });
+
+    doc.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var to = siteLink(event.target);
+      if (!to) return;
+      event.preventDefault();
+      setMenu(false);
+      visit(to.path, to.hash, keepPlace, function (place, target) {
+        placeOurselves();
+        history.pushState({ y: 0 }, '', to.path + to.hash);
+        atOnce(function () { if (target) target.scrollIntoView({ block: 'start' }); else win.scrollTo(0, 0); });
+        (target && target.hasAttribute('tabindex') ? target : place.page).focus({ preventScroll: true });
+      });
+    });
+
+    win.addEventListener('popstate', function (event) {
+      var path = tidy(win.location.pathname);
+      if (path === here.path && history.scrollRestoration !== 'manual') return;      // the browser does this itself
+      var y = event.state && event.state.y;
+      setMenu(false);
+      visit(path, win.location.hash, null, function (place, target) {
+        placeOurselves();
+        atOnce(function () { if (typeof y === 'number') win.scrollTo(0, y); else if (target) target.scrollIntoView({ block: 'start' }); else win.scrollTo(0, 0); });
+      });
+    });
+
+    var resting = 0;
+    win.addEventListener('scroll', function () {
+      if (history.scrollRestoration !== 'manual') return;
+      win.clearTimeout(resting);
+      resting = win.setTimeout(keepPlace, 400);
+    }, { passive: true });
+    // Reloading, and coming back from another site, are the browser's to handle.
+    win.addEventListener('pagehide', function () { if (history.scrollRestoration) history.scrollRestoration = 'auto'; });
+  }
+
   /* ------------------------------------------------------------------
-     Links to a place in this file: the nav, the logo, every "Apply" button
+     Links to a place on the page: the nav, the logo, every "Apply" button
      ------------------------------------------------------------------ */
   doc.addEventListener('click', function (event) {
     if (event.defaultPrevented || event.button !== 0) return;
@@ -120,14 +254,15 @@
 
     var id = link.getAttribute('href').slice(1);
     var toTop = id === '' || id === 'top';
-    var target = toTop ? pages[0] : doc.getElementById(id);
+    var target = toTop ? (here ? here.page : pages[0]) : doc.getElementById(id);
     if (!target) return;                         // unknown anchor: leave it to the browser
 
     event.preventDefault();
     setMenu(false);
 
     var page = pageOf(target);
-    var opened = openPage(page);                 // the place may be on the other page
+    if (here) keepPlace();
+    var opened = !here && openPage(page);        // in a preview the place may be on another page
 
     if (target === page) {
       if (!opened) win.scrollTo({ top: 0, behavior: scrollBehavior() });
@@ -146,9 +281,9 @@
     try { history.pushState(null, '', '#' + id); } catch (error) { /* sandboxed previews */ }
   });
 
-  // An address with a # in it, and the browser's back and forward buttons, can point to the other page.
+  // A preview: an address with a # in it, and the browser's back and forward buttons, can point to another page.
   function followAddress() {
-    if (pages.length < 2) return;
+    if (here || pages.length < 2) return;
     var id = '';
     try { id = decodeURIComponent((win.location.hash || '').slice(1)); } catch (error) { /* not a place in this file */ }
     var target = id === 'top' ? pages[0] : id ? doc.getElementById(id) : arrival;
@@ -156,773 +291,40 @@
     if (page && openPage(page) && target !== page) atOnce(function () { target.scrollIntoView({ block: 'start' }); });
   }
   win.addEventListener('popstate', followAddress);
-  if (win.location.hash) followAddress();
 
   /* ------------------------------------------------------------------
-     Fogged glass
-     Each headline band is covered by a sheet of fog drawn on a canvas.
-     A finger or the pointer wipes it away; the page also wipes it for you
-     (first line on arrival, the rest when you scroll on or wait), so the
-     headline is never left hidden. The headline itself is ordinary text
-     underneath: assistive technology reads it, and without this script
-     the band is simply clear.
+     The partnership panes and the brand strip start fogged over and wipe
+     clear as you reach them. The fog is a layer added here, so without this
+     script (or with reduced motion) they are simply clear from the start.
      ------------------------------------------------------------------ */
-  var CELL = 28;                     // size of the squares used to estimate how much has been wiped
-  var GHOST = 'rgba(10,50,55,0.5)';  // the headline as seen through the fog
-  var glasses = [];
-  var softBrush = null;              // a hand wipe: soft edge
-  var broadBrush = null;             // the page's own sweep: firmer edge
-  var hazeBrush = null;              // the fog that clings to the band's edges: very soft
+  var coverWatcher = null;
+  var nextCoverAt = 0;
 
-  var nextFrame = win.requestAnimationFrame
-    ? function (fn) { return win.requestAnimationFrame(fn); }
-    : function (fn) { return win.setTimeout(function () { fn(now()); }, 16); };
-
-  function randomFrom(seed) {
-    return function () {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    };
+  function wipeCover(el) {
+    var cover = el.querySelector('.fogcover');
+    if (!cover || el.classList.contains('is-wiped')) return;
+    var time = now();
+    var at = Math.max(time, nextCoverAt);      // neighbours go one after another, like separate strokes
+    nextCoverAt = at + 170;
+    win.setTimeout(function () {
+      el.classList.add('is-wiped');
+      var remove = function () { if (cover.parentNode) cover.parentNode.removeChild(cover); };
+      cover.addEventListener('transitionend', remove);
+      win.setTimeout(remove, 1700);
+    }, at - time);
   }
 
-  function newCanvas(width, height) {
-    var canvas = doc.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(width));
-    canvas.height = Math.max(1, Math.round(height));
-    return canvas;
-  }
-
-  // A round brush: solid out to `core` (0 to 1), then fading to nothing at the rim.
-  function makeBrush(core) {
-    var size = 128;
-    var canvas = newCanvas(size, size);
-    var ctx = canvas.getContext('2d');
-    var fade = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    fade.addColorStop(0, 'rgba(0,0,0,1)');
-    fade.addColorStop(core, 'rgba(0,0,0,1)');
-    fade.addColorStop(core + (1 - core) * 0.55, 'rgba(0,0,0,0.4)');
-    fade.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = fade;
-    ctx.fillRect(0, 0, size, size);
-    return canvas;
-  }
-
-  // Canvas text with the page's letter-spacing, including where canvas has no letterSpacing of its own.
-  function drawLine(ctx, line) {
-    ctx.font = line.font;
-    if ('letterSpacing' in ctx) {
-      ctx.letterSpacing = line.spacing + 'px';
-      ctx.fillText(line.text, line.x, line.y);
-      ctx.letterSpacing = '0px';
-      return;
-    }
-    for (var i = 0; i < line.text.length; i++) {
-      var before = ctx.measureText(line.text.slice(0, i)).width + line.spacing * i;
-      ctx.fillText(line.text.charAt(i), line.x + before, line.y);
-    }
-  }
-
-  function Glass(zone) {
-    this.zone = zone;
-    this.name = zone.getAttribute('data-glass');
-    this.sentences = zone.querySelectorAll('.s');
-    this.beads = zone.querySelector('.zone-drops');
-    this.canvas = doc.createElement('canvas');
-    this.canvas.setAttribute('aria-hidden', 'true');
-    this.ctx = this.canvas.getContext('2d');
-    if (!this.ctx) throw new Error('Canvas is not available');
-
-    this.jobs = [];            // sweeps and drips in progress
-    this.swept = [];           // sentences the page has wiped (or is about to)
-    this.dirty = null;         // area that needs redrawing
-    this.frame = 0;
-    this.revealed = false;
-    this.finished = false;
-    this.cleared = false;
-    this.late = false;         // a wipe came due while its page was off screen
-    this.armedAt = Infinity;
-    this.lastHand = -1e9;
-    this.travel = 0;
-    this.nextDrip = 170;
-    this.dripsLeft = 6;
-    this.beadCount = 0;
-    this.cells = {};
-    this.cellCount = 0;
-    this.rand = randomFrom(this.name === 'hero' ? 41 : 97);
-    this.onclear = null;
-    this.probe = null;
-
-    if (this.beads) zone.insertBefore(this.canvas, this.beads);
-    else zone.appendChild(this.canvas);
-    this.build();
-    this.bind();
-    zone.classList.add('is-ready');
-  }
-
-  // Is the band on a page that is not being shown?
-  Glass.prototype.away = function () {
-    return !this.zone.getClientRects().length;
-  };
-
-  // (Re)create the canvases at the band's current size. Anything already wiped is kept.
-  Glass.prototype.build = function () {
-    if (!this.canvas.parentNode) return;
-    var rect = this.zone.getBoundingClientRect();
-    var w = rect.width;
-    var h = rect.height;
-    if (w < 1 || h < 1) return;
-
-    // Fog is soft, so a modest resolution is enough and keeps wiping smooth on phones.
-    var scale = Math.min(win.devicePixelRatio || 1, 1.5);
-    var area = w * h * scale * scale;
-    if (area > 1.8e6) scale *= Math.sqrt(1.8e6 / area);
-
-    var earlier = this.wiped;
-    this.w = w;
-    this.h = h;
-    this.canvas.width = Math.max(1, Math.round(w * scale));
-    this.canvas.height = Math.max(1, Math.round(h * scale));
-    this.kx = this.canvas.width / w;
-    this.ky = this.canvas.height / h;
-
-    this.wiped = newCanvas(this.canvas.width, this.canvas.height);
-    this.wipedCtx = this.wiped.getContext('2d');
-    if (earlier) {
-      this.wipedCtx.drawImage(earlier, 0, 0, this.wiped.width, this.wiped.height);
-      this.clearBeads();
-    }
-    this.scratch = newCanvas(this.canvas.width, this.canvas.height);
-    this.scratchCtx = this.scratch.getContext('2d');
-    this.limit = this.paintLimit();
-    this.fog = this.paintFog();
-
-    this.radius = clamp(w * 0.12, 44, 68);
-    this.cols = Math.ceil(w / CELL);
-    this.rows = Math.ceil(h / CELL);
-    this.dirty = null;
-    this.compose(0, 0, w, h);
-  };
-
-  // Where each line of the headline sits, so its ghost can be drawn in the fog exactly on top of it.
-  Glass.prototype.lines = function () {
-    var zoneBox = this.zone.getBoundingClientRect();
-    var lines = [];
-    Array.prototype.forEach.call(this.zone.querySelectorAll('.l'), function (el) {
-      var style = win.getComputedStyle(el);
-      // An empty inline-block sits on the text baseline, which gives the exact starting point of the line.
-      var probe = doc.createElement('span');
-      probe.style.cssText = 'display:inline-block;width:0;height:0';
-      el.insertBefore(probe, el.firstChild);
-      var at = probe.getBoundingClientRect();
-      el.removeChild(probe);
-      lines.push({
-        text: el.textContent.replace(/\s+/g, ' ').replace(/^ | $/g, ''),
-        x: at.left - zoneBox.left,
-        y: at.bottom - zoneBox.top,
-        size: parseFloat(style.fontSize) || 16,
-        spacing: parseFloat(style.letterSpacing) || 0,
-        font: style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily
-      });
-    });
-    return lines;
-  };
-
-  // The sheet of fog: page colour, a little light caught in the condensation, and the blurred headline.
-  Glass.prototype.paintFog = function () {
-    var W = this.canvas.width;
-    var H = this.canvas.height;
-    var kx = this.kx;
-    var ky = this.ky;
-    var canvas = newCanvas(W, H);
-    var ctx = canvas.getContext('2d');
-
-    // Exactly the colour of the page around the band, so the band has no visible edge.
-    ctx.fillStyle = win.getComputedStyle(doc.body).backgroundColor || '#d6e4e1';
-    ctx.fillRect(0, 0, W, H);
-
-    // Light, kept clear of the top and bottom edges for the same reason.
-    ctx.save();
-    ctx.translate(W * 0.68, H * 0.45);
-    ctx.scale((W * 0.62) / (H * 0.4), 1);
-    var light = ctx.createRadialGradient(0, 0, 0, 0, 0, H * 0.4);
-    light.addColorStop(0, 'rgba(255,255,255,0.5)');
-    light.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = light;
-    ctx.beginPath();
-    ctx.arc(0, 0, H * 0.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // The headline, out of focus. Canvas has no dependable blur, so the text is drawn in the left half
-    // of a double-width sheet and only its (blurred) shadow, cast into the right half, is kept.
-    var lines = this.lines();
-    if (lines.length) {
-      var sheet = newCanvas(W * 2, H);
-      var s = sheet.getContext('2d');
-      s.shadowColor = GHOST;
-      s.shadowOffsetX = W;
-      s.shadowOffsetY = 0;
-      s.fillStyle = '#000';
-      s.textBaseline = 'alphabetic';
-      s.setTransform(kx, 0, 0, ky, 0, 0);
-      lines.forEach(function (line) {
-        s.shadowBlur = Math.pow(line.size, 0.86) * 0.18 * ky;
-        drawLine(s, line);
-      });
-      ctx.drawImage(sheet, W, 0, W, H, 0, 0, W, H);
-    }
-    return canvas;
-  };
-
-  // Where wiping is allowed. Fog always clings to the top and bottom edges in an uneven line,
-  // so a fully wiped band reads as a hand-cleared patch and never as a hard rectangle.
-  Glass.prototype.paintLimit = function () {
-    var W = this.canvas.width;
-    var H = this.canvas.height;
-    var k = this.ky;
-    var canvas = newCanvas(W, H);
-    var ctx = canvas.getContext('2d');
-    var rand = randomFrom(11);
-    var rim = 11 * k;
-    var fade, x, r;
-
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'destination-out';
-
-    fade = ctx.createLinearGradient(0, 0, 0, rim);
-    fade.addColorStop(0, 'rgba(0,0,0,1)');
-    fade.addColorStop(0.4, 'rgba(0,0,0,1)');
-    fade.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = fade;
-    ctx.fillRect(0, 0, W, rim);
-
-    fade = ctx.createLinearGradient(0, H, 0, H - rim);
-    fade.addColorStop(0, 'rgba(0,0,0,1)');
-    fade.addColorStop(0.4, 'rgba(0,0,0,1)');
-    fade.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = fade;
-    ctx.fillRect(0, H - rim, W, rim);
-
-    for (x = -30 * k; x < W + 30 * k; x += (14 + rand() * 22) * k) {
-      r = (18 + rand() * 24) * k;
-      ctx.drawImage(hazeBrush, x - r, (rand() * 8 - 6) * k - r, 2 * r, 2 * r);
-      r = (18 + rand() * 24) * k;
-      ctx.drawImage(hazeBrush, x + 11 * k - r, H - (rand() * 8 - 6) * k - r, 2 * r, 2 * r);
-    }
-    return canvas;
-  };
-
-  // Redraw one patch of the glass: fog, minus whatever has been wiped there.
-  Glass.prototype.compose = function (x, y, w, h) {
-    if (!this.fog) return;
-    var cw = this.canvas.width;
-    var ch = this.canvas.height;
-    var x0 = clamp(Math.floor(x * this.kx) - 2, 0, cw);
-    var y0 = clamp(Math.floor(y * this.ky) - 2, 0, ch);
-    var x1 = clamp(Math.ceil((x + w) * this.kx) + 2, 0, cw);
-    var y1 = clamp(Math.ceil((y + h) * this.ky) + 2, 0, ch);
-    var dw = x1 - x0;
-    var dh = y1 - y0;
-    if (dw <= 0 || dh <= 0) return;
-
-    var s = this.scratchCtx;
-    s.save();
-    s.beginPath();
-    s.rect(x0, y0, dw, dh);
-    s.clip();
-    s.globalCompositeOperation = 'source-over';
-    s.clearRect(x0, y0, dw, dh);
-    s.drawImage(this.wiped, x0, y0, dw, dh, x0, y0, dw, dh);
-    s.globalCompositeOperation = 'destination-in';
-    s.drawImage(this.limit, x0, y0, dw, dh, x0, y0, dw, dh);
-    s.restore();
-
-    var c = this.ctx;
-    c.save();
-    c.beginPath();
-    c.rect(x0, y0, dw, dh);
-    c.clip();
-    c.globalCompositeOperation = 'source-over';
-    c.clearRect(x0, y0, dw, dh);
-    c.drawImage(this.fog, x0, y0, dw, dh, x0, y0, dw, dh);
-    c.globalCompositeOperation = 'destination-out';
-    c.drawImage(this.scratch, x0, y0, dw, dh, x0, y0, dw, dh);
-    c.restore();
-  };
-
-  // One dab of the brush at a point (page pixels, measured from the band's top-left corner).
-  Glass.prototype.stamp = function (x, y, r, brush) {
-    if (!this.wipedCtx) return;
-    this.wipedCtx.drawImage(brush, (x - r) * this.kx, (y - r) * this.ky, 2 * r * this.kx, 2 * r * this.ky);
-
-    var d = this.dirty;
-    if (!d) {
-      this.dirty = { x0: x - r, y0: y - r, x1: x + r, y1: y + r };
-    } else {
-      if (x - r < d.x0) d.x0 = x - r;
-      if (y - r < d.y0) d.y0 = y - r;
-      if (x + r > d.x1) d.x1 = x + r;
-      if (y + r > d.y1) d.y1 = y + r;
-    }
-    this.mark(x, y, r);
-    this.schedule();
-  };
-
-  Glass.prototype.stroke = function (x0, y0, x1, y1, r, brush) {
-    var dx = x1 - x0;
-    var dy = y1 - y0;
-    var steps = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) / Math.max(1.5, r * 0.2)));
-    for (var i = 1; i <= steps; i++) this.stamp(x0 + dx * i / steps, y0 + dy * i / steps, r, brush);
-  };
-
-  // Keep a rough count of how much of the band has been wiped, to know when the glass is clear.
-  Glass.prototype.mark = function (x, y, r) {
-    if (this.cleared || r < 20) return;
-    var reach = r * 0.7;
-    var cx0 = Math.max(0, Math.floor((x - reach) / CELL));
-    var cx1 = Math.min(this.cols - 1, Math.floor((x + reach) / CELL));
-    var cy0 = Math.max(0, Math.floor((y - reach) / CELL));
-    var cy1 = Math.min(this.rows - 1, Math.floor((y + reach) / CELL));
-    for (var cy = cy0; cy <= cy1; cy++) {
-      for (var cx = cx0; cx <= cx1; cx++) {
-        var key = cy * 1000 + cx;
-        if (!this.cells[key]) { this.cells[key] = 1; this.cellCount++; }
-      }
-    }
-    if (this.cellCount >= this.cols * this.rows * 0.6) this.done();
-  };
-
-  Glass.prototype.done = function () {
-    if (this.cleared) return;
-    this.cleared = true;
-    this.finished = true;
-    if (this.onclear) this.onclear();
-  };
-
-  Glass.prototype.schedule = function () {
-    var self = this;
-    if (this.frame) return;
-    this.frame = nextFrame(function (time) { self.tick(time); });
-  };
-
-  Glass.prototype.tick = function (time) {
-    this.frame = 0;
-    for (var i = this.jobs.length - 1; i >= 0; i--) {
-      if (this.jobs[i].step(time)) this.jobs.splice(i, 1);
-    }
-    if (this.dirty) {
-      var d = this.dirty;
-      this.dirty = null;
-      this.compose(d.x0, d.y0, d.x1 - d.x0, d.y1 - d.y0);
-    }
-    if (this.probe) {
-      var spot = this.probe;
-      this.probe = null;
-      this.confirm(spot[0], spot[1]);
-    }
-    if (this.jobs.length) this.schedule();
-  };
-
-  // After the page's own wipe, make sure the fog really did clear at the middle of the stroke.
-  // If a browser's canvas does not behave as expected, remove the fog rather than leave the headline hidden.
-  Glass.prototype.confirm = function (x, y) {
-    var alpha = 0;
-    try {
-      alpha = this.ctx.getImageData(clamp(Math.round(x * this.kx), 0, this.canvas.width - 1), clamp(Math.round(y * this.ky), 0, this.canvas.height - 1), 1, 1).data[3];
-    } catch (error) { return; }
-    if (alpha > 140) this.remove();
-  };
-
-  Glass.prototype.remove = function () {
-    this.jobs = [];
-    this.fog = null;
-    this.wipedCtx = null;
-    this.clearBeads();
-    if (this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas);
-    this.done();
-  };
-
-  // Wiping by hand.
-  Glass.prototype.bind = function () {
-    var self = this;
-    var canvas = this.canvas;
-    var last = null;
-    var pressed = false;
-
-    function point(event) {
-      var box = canvas.getBoundingClientRect();
-      return {
-        x: (event.clientX - box.left) * (self.w / (box.width || 1)),
-        y: (event.clientY - box.top) * (self.h / (box.height || 1))
-      };
-    }
-
-    function wipe(event) {
-      var events = event.getCoalescedEvents ? event.getCoalescedEvents() : null;
-      if (!events || !events.length) events = [event];
-      for (var i = 0; i < events.length; i++) {
-        var p = point(events[i]);
-        if (last) {
-          self.travel += Math.sqrt((p.x - last.x) * (p.x - last.x) + (p.y - last.y) * (p.y - last.y));
-          self.stroke(last.x, last.y, p.x, p.y, self.radius, softBrush);
-        } else {
-          self.stamp(p.x, p.y, self.radius, softBrush);
-        }
-        last = p;
-      }
-      self.lastHand = now();
-      self.maybeDrip(last);
-    }
-
-    function stop() {
-      pressed = false;
-      last = null;
-    }
-
-    // A mouse wipes as it moves across; a finger or pen wipes while it is down.
-    // (Vertical drags still scroll the page: see touch-action in the stylesheet.)
-    canvas.addEventListener('pointerdown', function (event) {
-      if (event.pointerType === 'mouse') {
-        if (event.button !== 0) return;
-        event.preventDefault();
-      }
-      pressed = true;
-      last = null;
-      wipe(event);
-    });
-    canvas.addEventListener('pointermove', function (event) {
-      if (event.pointerType === 'mouse' || pressed) wipe(event);
-    });
-    canvas.addEventListener('pointerup', stop);
-    canvas.addEventListener('pointercancel', stop);
-    canvas.addEventListener('pointerleave', stop);
-  };
-
-  // Now and then a wipe sends a drop running down the glass.
-  Glass.prototype.maybeDrip = function (p) {
-    if (this.dripsLeft <= 0 || this.travel < this.nextDrip) return;
-    this.travel = 0;
-    this.nextDrip = 200 + this.rand() * 260;
-    this.dripsLeft--;
-    var r = this.radius;
-    this.drip(p.x + (this.rand() - 0.5) * r, p.y + r * 0.7, (0.5 + this.rand() * 1.4) * r, 220, false);
-  };
-
-  Glass.prototype.drip = function (x, y, length, delay, instant) {
-    var self = this;
-    if (x < 6 || x > this.w - 6) return;
-    length = Math.min(length, this.h - 18 - y);
-    if (length < 14) return;
-
-    var r = 2.7 + this.rand() * 1.5;
-    var phase = this.rand() * 6;
-    var bead = null;
-    var bw = Math.round(2 * r + 4);
-    var bh = Math.round(bw * 1.22);
-    if (this.beads && this.beadCount < 9) {
-      bead = doc.createElement('span');
-      bead.className = 'drop bead';
-      bead.style.width = bw + 'px';
-      bead.style.height = bh + 'px';
-      this.beads.appendChild(bead);
-      this.beadCount++;
-    }
-
-    this.jobs.push({
-      start: -1,
-      run: 0,
-      duration: 1300 + length * 10,
-      step: function (time) {
-        if (this.start < 0) this.start = time + (instant ? 0 : delay);
-        if (time < this.start) return false;
-        var progress = instant ? 1 : clamp((time - this.start) / this.duration, 0, 1);
-        var reach = length * (1 - Math.pow(1 - progress, 3));     // quick at first, then slowing to a stop
-        var bx = x;
-        while (this.run < reach) {
-          this.run = Math.min(reach, this.run + 2);
-          bx = x + Math.sin(this.run / 21 + phase) * 1.4;
-          self.stamp(bx, y + this.run, r, softBrush);
-        }
-        if (bead) {
-          bx = x + Math.sin(this.run / 21 + phase) * 1.4;
-          bead.style.transform = 'translate(' + (bx - bw / 2).toFixed(1) + 'px,' + (y + this.run - bh * 0.3).toFixed(1) + 'px)';
-          bead.style.opacity = '1';
-        }
-        return progress >= 1;
-      }
-    });
-    this.schedule();
-  };
-
-  Glass.prototype.clearBeads = function () {
-    if (!this.beads) return;
-    var old = this.beads.querySelectorAll('.bead');
-    for (var i = 0; i < old.length; i++) this.beads.removeChild(old[i]);
-    this.beadCount = 0;
-  };
-
-  // The page's own wipe: one pass of a forearm across a sentence of the headline.
-  Glass.prototype.sweep = function (index, instant, delay) {
-    var self = this;
-    if (this.swept[index] || !this.sentences[index]) return;
-    this.swept[index] = true;
-    if (delay && !instant) win.setTimeout(function () { self.runSweep(index, false); }, delay);
-    else this.runSweep(index, instant);
-  };
-
-  Glass.prototype.runSweep = function (index, instant) {
-    var self = this;
-    var el = this.sentences[index];
-    var zoneBox = this.zone.getBoundingClientRect();
-    var box = el.getBoundingClientRect();
-    if (!this.w || box.height < 1) {     // its page has been left meanwhile: do it on the way back
-      this.swept[index] = false;
-      this.finished = false;
-      this.late = true;
-      return;
-    }
-
-    var size = parseFloat(win.getComputedStyle(el).fontSize) || 48;
-    var w = this.w;
-    var isLast = index === this.sentences.length - 1;
-    // Earlier lines get a tight stroke that leaves the next line fogged; the last one has room to be generous.
-    var R = clamp(box.height * (isLast ? 0.66 : 0.57), 38, this.h * 0.48);
-    var cy = box.top - zoneBox.top + box.height / 2 + size * (isLast ? 0.14 : 0.09);
-    // In from the lower left, rising slightly, out to the right: the arc an arm makes.
-    var path = [[-R, cy + 0.3 * R], [w * 0.25, cy - 0.15 * R], [w * 0.6, cy - 0.19 * R], [w + R, cy + 0.07 * R]];
-
-    function at(u) {
-      var v = 1 - u;
-      var a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u;
-      return [a * path[0][0] + b * path[1][0] + c * path[2][0] + d * path[3][0],
-              a * path[0][1] + b * path[1][1] + c * path[2][1] + d * path[3][1]];
-    }
-
-    this.jobs.push({
-      start: -1,
-      u: 0,
-      last: at(0),
-      duration: clamp(650 + w * 0.4, 800, 1250),
-      step: function (time) {
-        if (this.start < 0) this.start = time;
-        var progress = instant ? 1 : clamp((time - this.start) / this.duration, 0, 1);
-        var eased = progress < 0.5 ? 4 * progress * progress * progress : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-        while (this.u < eased) {
-          this.u = Math.min(eased, this.u + 0.02);
-          var p = at(this.u);
-          self.stroke(this.last[0], this.last[1], p[0], p[1], R, broadBrush);
-          this.last = p;
-        }
-        if (progress < 1) return false;
-
-        // A few drops run down from the lower edge of the wipe.
-        var spots = index === 0 ? [[0.3, 1.0], [0.62, 1.9], [0.79, 0.72]] : [[0.44, 0.8], [0.7, 0.55]];
-        // (On the stage only after the last stroke, so none come to rest on the title.)
-        if (self.zone.getAttribute('data-sweep') === 'all' && !isLast) spots = [];
-        for (var i = 0; i < spots.length; i++) {
-          var from = at(spots[i][0]);
-          self.drip(from[0], from[1] + R * 0.8, spots[i][1] * R * 1.1, 100 + i * 240, instant);
-        }
-        var middle = at(0.5);
-        self.probe = [middle[0], middle[1]];
-        if (isLast) self.done();
-        return true;
-      }
-    });
-    this.schedule();
-  };
-
-  // Wipe every sentence the page has not wiped yet, one after another.
-  Glass.prototype.sweepAll = function (instant) {
-    var wait = 0;
-    this.finished = true;
-    for (var i = 0; i < this.sentences.length; i++) {
-      if (this.swept[i]) continue;
-      this.sweep(i, instant, wait);
-      wait += 340;
-    }
-  };
-
-  // Called when the band comes into view.
-  Glass.prototype.reveal = function () {
-    var self = this;
-    if (this.revealed) return;
-    this.revealed = true;
-    if (reduceMotion.matches) {          // no animation: show the headline straight away
-      this.sweepAll(true);
-      return;
-    }
-    if (this.zone.getAttribute('data-sweep') === 'all') {      // stroke after stroke until the whole band is clear
-      this.finished = true;
-      win.setTimeout(function () { self.sweepAll(false); }, 350);
-      return;
-    }
-    this.sweep(0, false, 350);
-    this.armedAt = now() + 1300;
-    win.setTimeout(function () { self.finish(); }, 5000);
-  };
-
-  // Clear the rest, unless the visitor is busy wiping it themselves right now.
-  Glass.prototype.finish = function () {
-    var self = this;
-    if (this.finished) return;
-    if (this.away()) { this.late = true; return; }
-    if (now() - this.lastHand < 2200) {
-      win.setTimeout(function () { self.finish(); }, 2300);
-      return;
-    }
-    this.sweepAll(false);
-  };
-
-  function initGlass() {
-    var zones = doc.querySelectorAll('[data-glass]');
-    if (!zones.length) return;
-    softBrush = makeBrush(0.5);
-    broadBrush = makeBrush(0.8);
-    hazeBrush = makeBrush(0.12);
-
-    Array.prototype.forEach.call(zones, function (zone) {
-      try {
-        glasses.push(new Glass(zone));
-      } catch (error) {
-        // No canvas: leave the band clear.
-        var canvas = zone.querySelector('canvas');
-        if (canvas) zone.removeChild(canvas);
-        zone.classList.add('is-ready');
-      }
-    });
-
-    // The "Wipe the glass" button does it for you, which also makes the effect reachable from the keyboard.
-    Array.prototype.forEach.call(doc.querySelectorAll('[data-clear]'), function (button) {
-      var glass = null;
-      for (var i = 0; i < glasses.length; i++) if (glasses[i].name === button.getAttribute('data-clear')) glass = glasses[i];
-      if (!glass) return;                      // no fog to wipe: the button stays hidden
-      button.classList.add('is-live');
-      button.addEventListener('click', function () { glass.sweepAll(reduceMotion.matches); });
-      glass.onclear = function () {
-        if (doc.activeElement === button) {
-          var neighbour = button.parentNode.querySelector('a[href]');
-          if (neighbour) neighbour.focus({ preventScroll: true });
-        }
-        button.classList.add('is-done');
-        button.disabled = true;
-      };
-      if (glass.cleared) glass.onclear();
-    });
-
-    if (!glasses.length) return;
-
-    // Start each band when it comes into view.
-    if ('IntersectionObserver' in win) {
-      var watcher = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          watcher.unobserve(entry.target);
-          for (var i = 0; i < glasses.length; i++) if (glasses[i].zone === entry.target) glasses[i].reveal();
-        });
-      }, { threshold: 0.4 });
-      glasses.forEach(function (glass) { watcher.observe(glass.zone); });
-    } else {
-      glasses.forEach(function (glass) { glass.reveal(); });
-    }
-
-    // Scrolling on finishes a band that is still half fogged.
-    win.addEventListener('scroll', function () {
-      var time = now();
-      for (var i = 0; i < glasses.length; i++) {
-        if (glasses[i].revealed && !glasses[i].finished && time >= glasses[i].armedAt) glasses[i].finish();
-      }
-    }, { passive: true });
-
-    // A page that has just come on screen: lay its fog before it is seen, and catch up on any wipe it missed.
-    onOpen.push(function (page) {
-      glasses.forEach(function (glass) {
-        if (!page.contains(glass.zone)) return;
-        var box = glass.zone.getBoundingClientRect();
-        if (!glass.w || Math.abs(box.width - glass.w) > 0.5 || Math.abs(box.height - glass.h) > 0.5) glass.build();
-        if (glass.late) { glass.late = false; glass.finish(); }
-      });
-    });
-
-    // Keep the fog fitted to the band when the layout changes (rotation, resize, late fonts).
-    var refit = 0;
-    function fit() {
-      win.clearTimeout(refit);
-      refit = win.setTimeout(function () {
-        glasses.forEach(function (glass) {
-          var box = glass.zone.getBoundingClientRect();
-          if (!glass.w || Math.abs(box.width - glass.w) > 0.5 || Math.abs(box.height - glass.h) > 0.5) glass.build();
-        });
-      }, 120);
-    }
-    if ('ResizeObserver' in win) {
-      var sizes = new ResizeObserver(fit);
-      glasses.forEach(function (glass) { sizes.observe(glass.zone); });
-    } else {
-      win.addEventListener('resize', fit);
-    }
-    if (doc.fonts && doc.fonts.addEventListener) {
-      doc.fonts.addEventListener('loadingdone', function () {
-        glasses.forEach(function (glass) { if (glass.w) glass.build(); });
-      });
-    }
-  }
-
-  // The ghost of the headline has to be drawn in the real typeface, so wait for it (but not for long).
-  function whenTypeIsReady(start) {
-    var started = false;
-    function go() {
-      if (started) return;
-      started = true;
-      try { start(); } catch (error) {
-        Array.prototype.forEach.call(doc.querySelectorAll('[data-glass]'), function (zone) { zone.classList.add('is-ready'); });
-      }
-    }
-    try {
-      if (doc.fonts && doc.fonts.load && win.Promise) {
-        win.Promise.all([doc.fonts.load('300 1em Fraunces'), doc.fonts.load('italic 300 1em Fraunces')]).then(go, go);
-        win.setTimeout(go, 1500);
-        return;
-      }
-    } catch (error) { /* fall through */ }
-    go();
-  }
-
-  whenTypeIsReady(initGlass);
-
-  /* ------------------------------------------------------------------
-     Panes and mirrors start fogged over and wipe clear as you reach them.
-     The fog is a layer added here, so without this script (or with reduced
-     motion) they are simply clear from the start.
-     ------------------------------------------------------------------ */
-  (function () {
-    var items = doc.querySelectorAll('[data-wipe]');
+  function setUpCovers(page) {
+    var items = page.querySelectorAll('[data-wipe]');
     var canMask = win.CSS && win.CSS.supports &&
       (win.CSS.supports('mask-image', 'linear-gradient(#000, #000)') || win.CSS.supports('-webkit-mask-image', 'linear-gradient(#000, #000)'));
     if (!items.length || reduceMotion.matches || !canMask || !('IntersectionObserver' in win)) return;
 
-    var nextAt = 0;
-
-    function wipe(el) {
-      var cover = el.querySelector('.fogcover');
-      if (!cover || el.classList.contains('is-wiped')) return;
-      var time = now();
-      var at = Math.max(time, nextAt);      // neighbours go one after another, like separate strokes
-      nextAt = at + 170;
-      win.setTimeout(function () {
-        el.classList.add('is-wiped');
-        var remove = function () { if (cover.parentNode) cover.parentNode.removeChild(cover); };
-        cover.addEventListener('transitionend', remove);
-        win.setTimeout(remove, 1700);
-      }, at - time);
-    }
-
-    var watcher = new IntersectionObserver(function (entries) {
+    coverWatcher = coverWatcher || new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        watcher.unobserve(entry.target);
-        wipe(entry.target);
+        coverWatcher.unobserve(entry.target);
+        wipeCover(entry.target);
       });
     }, { threshold: 0.4 });
 
@@ -930,19 +332,18 @@
       var inner = el.firstElementChild;
       if (!inner) return;
       var cover = doc.createElement('div');
-      var kind = el.getAttribute('data-wipe');
-      cover.className = 'fogcover' + (kind === 'page' ? ' fogcover--page' : '');
+      cover.className = 'fogcover';
       cover.setAttribute('aria-hidden', 'true');
-      if (!kind) {      // "plain" and "page": fog only, no blurred copy of what is behind it
+      if (!el.getAttribute('data-wipe')) {      // "plain": fog only, no blurred copy of what is behind it
         var ghost = inner.cloneNode(true);
         ghost.classList.add('ghost');
         cover.appendChild(ghost);
       }
       el.appendChild(cover);
-      el.addEventListener('pointerenter', function () { wipe(el); });
-      watcher.observe(el);
+      el.addEventListener('pointerenter', function () { wipeCover(el); });
+      coverWatcher.observe(el);
     });
-  })();
+  }
 
   /* ------------------------------------------------------------------
      Swipe strips: the portfolio, and the three on the About page
@@ -1071,7 +472,6 @@
     track.addEventListener('pointercancel', release);
     track.addEventListener('scrollend', function () { if (!drag && track.style.scrollSnapType) rest(); });
   }
-  Array.prototype.forEach.call(doc.querySelectorAll('[data-reel]'), setUpReel);
 
   /* ------------------------------------------------------------------
      Music
@@ -1527,7 +927,7 @@
   }
 
   /* ---- The homepage: apply for a partnership ---- */
-  setUpForm(doc.getElementById('application-form'), function (value, anyChecked) {
+  function partnershipQuestions(value, anyChecked) {
     return [
       {
         name: 'founderName', label: 'Founder name', focusId: 'founder-name',
@@ -1574,10 +974,10 @@
         check: function () { return value('description') ? '' : 'Describe your brand in a few sentences.'; }
       }
     ];
-  });
+  }
 
   /* ---- Pitch Your Brand: apply to be on the show ---- */
-  setUpForm(doc.getElementById('show-form'), function (value) {
+  function showQuestions(value) {
     return [
       {
         name: 'name', label: 'Full name', focusId: 'show-name',
@@ -1616,5 +1016,18 @@
         check: function () { return value('pitch') ? '' : 'Tell us why we should feature your brand.'; }
       }
     ];
-  });
+  }
+
+  /* ------------------------------------------------------------------
+     Start
+     ------------------------------------------------------------------ */
+  function setUpPage(page) {
+    layFog(page);
+    setUpCovers(page);
+    Array.prototype.forEach.call(page.querySelectorAll('[data-reel]'), setUpReel);
+    setUpForm(page.querySelector('#application-form'), partnershipQuestions);
+    setUpForm(page.querySelector('#show-form'), showQuestions);
+  }
+  pages.forEach(setUpPage);
+  if (win.location.hash) followAddress();
 })();

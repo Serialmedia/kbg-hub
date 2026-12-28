@@ -224,14 +224,6 @@
   .mobile-menu li .sc { flex-basis: 100%; }
   .mobile-menu a[aria-current="page"] .menu-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 
-  /* ---------- Condensation ---------- */
-  .drop {
-    position: absolute; display: block; pointer-events: none;
-    border-radius: 50% 50% 52% 48% / 46% 46% 56% 54%;
-    background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.95) 0 14%, rgba(255, 255, 255, 0.25) 38%, rgba(13, 65, 71, 0.22) 72%, rgba(13, 65, 71, 0.38) 100%);
-    box-shadow: 0 2px 3px rgba(6, 38, 44, 0.22), inset 0 -1px 2px rgba(255, 255, 255, 0.6);
-  }
-
   /* ---------- Wipe zone: a band of glass you can wipe (hero and Apply headings) ----------
      Without JavaScript this is simply a clear, dark band with the heading in it. */
   .zone {
@@ -254,12 +246,9 @@
   @media (min-width: 40rem) { .zone { margin-top: 1.25rem; padding-block: 3rem 4.5rem; } }
   .zone > .wrap { position: relative; z-index: 1; }
   .zone canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; touch-action: pan-y; }
-  .zone-drops { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-  /* beads that run down from a wipe: placed by the script */
-  .bead { left: 0; top: 0; opacity: 0; will-change: transform; }
   /* Until the script has drawn the fog, keep the band fogged over so it does not flash dark.
      If the script never runs to completion, the cover lifts by itself. */
-  .js .zone:not(.is-ready)::after {
+  .js .zone:not(.is-ready)::after, .js .patch:not(.is-ready)::after {
     content: ""; position: absolute; inset: 0; z-index: 2; background: var(--color-fog);
     animation: fog-lift 0.6s ease 4s forwards;
   }
@@ -298,12 +287,7 @@
   .strip { margin-top: 2.25rem; padding-top: 1.125rem; border-top: 1px solid var(--line); }
   .cats { display: flex; align-items: center; font: italic 400 1.3125rem/1 var(--serif-text); font-size: clamp(1.0625rem, 5.4vw, 1.3125rem); }
   .cats li { display: flex; align-items: center; }
-  .cats li + li::before {
-    content: ""; flex: none; width: 9px; height: 10px; margin-inline: clamp(0.625rem, 4.4vw, 1.125rem);
-    border-radius: 50% 50% 52% 48% / 46% 46% 56% 54%;
-    background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.95) 0 14%, rgba(255, 255, 255, 0.25) 38%, rgba(13, 65, 71, 0.22) 72%, rgba(13, 65, 71, 0.38) 100%);
-    box-shadow: 0 2px 3px rgba(6, 38, 44, 0.22), inset 0 -1px 2px rgba(255, 255, 255, 0.6);
-  }
+  .cats li + li::before { content: ""; flex: none; width: 1px; height: 0.9em; margin-inline: clamp(0.75rem, 4.8vw, 1.25rem); background: currentColor; opacity: 0.4; }
   @media (min-width: 48rem) {
     .strip { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-top: 3rem; padding-top: 1.5rem; }
     .cats { font-size: 1.5rem; }
@@ -514,32 +498,21 @@
     .duo-label { padding: 0; border: 0; text-align: left; font-size: 0.875rem; }
   }
 
-  /* a picture seen through a patch of glass that has just been wiped */
-  .patch { position: relative; width: 100%; max-width: 22rem; margin-inline: auto; aspect-ratio: 760 / 800; }
+  /* a picture behind fogged glass (src/glass.js). It stops just short of the glass and fades out there, so its edges stay soft
+     even with no fog on it: without the script, or in a browser without canvas. */
+  .patch { position: relative; width: 100%; max-width: 23rem; margin-inline: auto; aspect-ratio: 760 / 800; }
   .patch-in {
-    position: absolute; inset: 0;
-    -webkit-mask: var(--wipe) center / 100% 100% no-repeat; mask: var(--wipe) center / 100% 100% no-repeat;
+    --fade: transparent 0, #000 1.125rem, #000 calc(100% - 1.125rem), transparent 100%;
+    position: absolute; inset: 2px;
+    -webkit-mask: linear-gradient(90deg, var(--fade)), linear-gradient(180deg, var(--fade)); -webkit-mask-composite: source-in;
+            mask: linear-gradient(90deg, var(--fade)), linear-gradient(180deg, var(--fade)); mask-composite: intersect;
   }
-  .patch-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .patch-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-select: none; }
   .patch-in .at-founder { object-position: 44% 50%; }
   .patch-in img:not(:only-child) { opacity: 0; transition: opacity 0.5s ease; }
   .patch-in img.is-current:not(:only-child) { opacity: 1; }
-  .patch .drop { z-index: 1; }
-  .patch--a { --wipe: url(__WIPE_A__); }
-  .patch--b { --wipe: url(__WIPE_B__); }
-  .patch--c { --wipe: url(__WIPE_C__); }
-  .patch--d { --wipe: url(__WIPE_D__); }
-  .patch--p1 { --wipe: url(__WIPE_P1__); }
-  .patch--p2 { --wipe: url(__WIPE_P2__); }
+  .patch canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; touch-action: pan-y; }
   @media (min-width: 48rem) { .patch { width: 92%; max-width: 34rem; } }
-  /* its cover is the page itself, wiped from the top down */
-  .fogcover--page {
-    inset: -6px -6px -18px; background: var(--color-fog); box-shadow: none; border-radius: 0;
-    -webkit-mask-image: linear-gradient(170deg, transparent 0, transparent 44%, #000 56%, #000 100%);
-            mask-image: linear-gradient(170deg, transparent 0, transparent 44%, #000 56%, #000 100%);
-    -webkit-mask-size: 100% 320%; mask-size: 100% 320%;
-    -webkit-mask-position: 0 100%; mask-position: 0 100%;
-  }
 
   /* one slide at a time, with dots and arrows under it */
   .talk { margin-top: 1.5rem; }
@@ -570,7 +543,6 @@
   .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.25rem 0.75rem; margin-top: 1.75rem; }
   .person { width: calc(50% - 0.375rem); max-width: 17rem; }
   .person .patch { width: 100%; aspect-ratio: 600 / 760; }
-  .person .fogcover--page { bottom: 0; }
   .person-role { font-size: 0.875rem; }
   .person h3 { margin-top: 0.25rem; font: 300 clamp(1.375rem, 6vw, 1.875rem)/1.1 var(--font-serif); letter-spacing: -0.02em; }
   @media (min-width: 48rem) {
@@ -690,7 +662,7 @@
 
   /* ---------- Print: no fog ---------- */
   @media print {
-    .zone canvas, .zone::after, .fogcover, .drop, .hint, .menu-toggle, .mobile-menu, .sound, .reel-bar { display: none !important; }
+    .zone canvas, .zone::after, .patch canvas, .patch::after, .fogcover, .hint, .menu-toggle, .mobile-menu, .sound, .reel-bar { display: none !important; }
     .site-head { position: static; }
     /* on paper the three brands sit side by side instead of in a strip */
     .reel-view, .reel-track { overflow: visible; }

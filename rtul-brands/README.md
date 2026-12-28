@@ -10,7 +10,11 @@ writes and what Vercel serves (the Vercel project kept its first name).
 | rtulbrands.com/pitch-your-brand | `src/pitch-your-brand.html` |
 | pitchyourbrand.com | leads to the page above (`live/vercel.json`) |
 
-The header, footer and head are in `src/index.html`, the styles in `src/input.css`, the behaviour in `src/app.js`.
+The header, footer and head are in `src/index.html`, the styles in `src/input.css`, the behaviour in `src/app.js` and the
+fogged glass in `src/glass.js`. To put a photo behind fog, give its box `class="patch" data-glass="a-name" data-photo`.
+
+Going from page to page swaps the page in place instead of loading a new one, so the music never stops. Each page still has
+its own address and works on its own.
 
 ## Publish a change
 

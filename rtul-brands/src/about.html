@@ -1,6 +1,6 @@
 <!-- The About page: rtulbrands.com/about. Laid out like the About page he pointed to: a split welcome, pictures and text side
-     by side in turn, and a centred team. The look and the words are this site's own: each picture shows through a patch of
-     glass someone has just wiped (the shapes come from tools/make_wipes.py). -->
+     by side in turn, and a centred team. The look and the words are this site's own: each picture sits
+     behind fogged glass that the page, or your finger, wipes clear (src/glass.js). -->
 <main id="about" data-page="about" data-title="About | RTUL BRANDS" aria-labelledby="about-title" tabindex="-1" hidden>
 
   <!-- 1. Welcome -->
@@ -10,11 +10,8 @@
         <h1 class="about-title" id="about-title">Welcome to <span class="keep">RTUL BRANDS</span></h1>
         <p class="lead">We’re an operator-led advisory firm building and acquiring beauty, health, and wellness businesses. We help founders develop their brand, reach the right customers, and grow memberships and subscriptions. We have a family of brands of our own, too.</p>
       </div>
-      <div class="patch patch--a" data-wipe="page">
+      <div class="patch" data-glass="hallway" data-photo>
         <div class="patch-in"><img src="__IMG_ABOUT_HALL__" width="900" height="900" alt="A plant-lined hallway at Omorfia." decoding="async"></div>
-        <span class="drop left-[32.1%] top-[95.6%] h-[13px] w-[11px]" aria-hidden="true"></span>
-        <span class="drop left-[61.2%] top-[98%] h-[15px] w-[12px]" aria-hidden="true"></span>
-        <span class="drop left-[73.4%] top-[87%] h-[10px] w-[8px]" aria-hidden="true"></span>
       </div>
     </div>
   </section>
@@ -22,10 +19,8 @@
   <!-- 2. What we do: picture, then text -->
   <section class="duo-row" aria-labelledby="about-do-title">
     <div class="wrap duo">
-      <div class="patch patch--c" data-wipe="page">
+      <div class="patch" data-glass="salon" data-photo>
         <div class="patch-in"><img src="__IMG_ABOUT_SALON__" width="1216" height="811" alt="The salon floor at Omorfia, under old wooden beams." decoding="async"></div>
-        <span class="drop left-[35%] top-[93.4%] h-[11px] w-[9px]" aria-hidden="true"></span>
-        <span class="drop left-[51.3%] top-[98%] h-[14px] w-[12px]" aria-hidden="true"></span>
       </div>
       <div class="duo-text">
         <h2 class="duo-label" id="about-do-title">What we do</h2>
@@ -68,14 +63,12 @@
   <!-- 3. Our brands: text, then picture. The picture changes with the brand. -->
   <section class="duo-row" aria-labelledby="about-brands-title">
     <div class="wrap duo duo--flip">
-      <div class="patch patch--b" data-wipe="page">
+      <div class="patch" data-glass="our-brands" data-photo>
         <div class="patch-in" id="brand-photos">
           <img class="is-current" src="__IMG_ABOUT_OMORFIA__" width="760" height="800" alt="The Omorfia building, with its sign on the lawn." decoding="async">
           <img src="__IMG_ABOUT_SKINCARE__" width="720" height="758" alt="A Kyriacou skincare set: a patterned box and three bottles." decoding="async">
           <img src="__IMG_ABOUT_OMO__" width="760" height="800" alt="A softly lit treatment room with a prepared bed and a sink." decoding="async">
         </div>
-        <span class="drop left-[39.3%] top-[98%] h-[14px] w-[12px]" aria-hidden="true"></span>
-        <span class="drop left-[70.2%] top-[97.8%] h-[12px] w-[10px]" aria-hidden="true"></span>
       </div>
       <div class="duo-text">
         <h2 class="duo-label" id="about-brands-title">Our brands</h2>
@@ -114,11 +107,8 @@
   <!-- 4. Two ways to work with us: picture, then text -->
   <section class="duo-row" aria-labelledby="about-ways-title">
     <div class="wrap duo">
-      <div class="patch patch--d" data-wipe="page">
+      <div class="patch" data-glass="founder" data-photo>
         <div class="patch-in"><img class="at-founder" src="__IMG_STAGE__" width="1620" height="910" alt="A founder stands in a spotlight on stage, facing a full audience." decoding="async"></div>
-        <span class="drop left-[37.1%] top-[95%] h-[12px] w-[10px]" aria-hidden="true"></span>
-        <span class="drop left-[49.1%] top-[98%] h-[14px] w-[12px]" aria-hidden="true"></span>
-        <span class="drop left-[68.2%] top-[95.6%] h-[10px] w-[8px]" aria-hidden="true"></span>
       </div>
       <div class="duo-text">
         <h2 class="duo-label" id="about-ways-title">Work with us</h2>
@@ -167,17 +157,15 @@
       <p class="lead">RTUL BRANDS is run by people who work in beauty and wellness every day.</p>
       <ul role="list" class="people">
         <li class="person">
-          <div class="patch patch--p1" data-wipe="page">
+          <div class="patch" data-glass="stavros" data-photo>
             <div class="patch-in"><img src="__IMG_TEAM_STAVROS__" width="960" height="1200" alt="Stavros" decoding="async"></div>
-            <span class="drop left-[25.6%] top-[84.6%] h-[9px] w-[7px]" aria-hidden="true"></span>
           </div>
           <p class="person-role">Founder</p>
           <h3>Stavros</h3>
         </li>
         <li class="person">
-          <div class="patch patch--p2" data-wipe="page">
+          <div class="patch" data-glass="georgia" data-photo>
             <div class="patch-in"><img src="__IMG_TEAM_GEORGIA__" width="960" height="1200" alt="Georgia" decoding="async"></div>
-            <span class="drop left-[39.4%] top-[89.6%] h-[9px] w-[7px]" aria-hidden="true"></span>
           </div>
           <p class="person-role">Lead Salon Advisor</p>
           <h3>Georgia</h3>
@@ -193,12 +181,6 @@
         <h2 class="display display--sm" id="join-title">
           <span class="s"><span class="l">Become </span><span class="l">a partner.</span></span>
         </h2>
-      </div>
-      <div class="zone-drops" aria-hidden="true">
-        <span class="drop left-[90%] top-[16%] h-[14px] w-[12px]"></span>
-        <span class="drop left-[95%] top-[70%] h-[10px] w-[8px]"></span>
-        <span class="drop left-[2.5%] top-[40%] h-[9px] w-[7px]"></span>
-        <span class="drop left-[52%] top-[91%] h-[10px] w-[8px]"></span>
       </div>
     </div>
     <a class="btn" href="#apply">Apply to pitch</a>

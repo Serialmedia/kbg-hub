@@ -4,6 +4,7 @@
 //   dist/rtul-brands-website.html     a preview in one file: every page, opening on the homepage
 //   dist/about-page.html              the same preview, opening on the About page
 //   dist/pitch-your-brand-page.html   and opening on the Pitch Your Brand page
+//   dist/client-portal-preview.html   the client portal on made-up data, seen from either side
 //
 // The previews carry everything inside them and send nothing. Only the live build connects the two application forms.
 import { execFileSync } from 'node:child_process';
@@ -17,6 +18,8 @@ const p = (...parts) => path.join(root, ...parts);
 const read = (...parts) => fs.readFileSync(p(...parts), 'utf8');
 
 const SITE = 'https://rtulbrands.com';
+// The client portal: 'preview' builds only its preview, 'live' also puts it on the site at /portal.
+const PORTAL = process.env.PORTAL || 'preview';
 const PAGES = {
   home: { file: 'home.html', id: 'main', address: '/', output: 'index.html',
     title: 'RTUL BRANDS | Beauty, health &amp; wellness advisory firm',
@@ -40,10 +43,11 @@ const PAGES = {
 /* ---- The pieces ---- */
 
 // Tailwind -> CSS
-execFileSync(p('node_modules', '.bin', 'tailwindcss'),
-  ['-i', p('src', 'input.css'), '-o', p('build', 'tailwind.css'), '--minify'],
-  { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
-const css = read('build', 'tailwind.css').trim();
+const styles = (from, to) => {
+  execFileSync(p('node_modules', '.bin', 'tailwindcss'), ['-i', p('src', from), '-o', p('build', to), '--minify'], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
+  return read('build', to).trim();
+};
+const css = styles('input.css', 'tailwind.css');
 
 // Logo symbol (traced from the supplied PNG by tools/trace_logo.py)
 const logo = JSON.parse(read('build', 'rtul-wordmark.json'));
@@ -51,7 +55,15 @@ const symbol =
   `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">` +
   `<symbol id="rtul-wordmark" viewBox="${logo.viewBox}"><path fill="currentColor" fill-rule="evenodd" d="${logo.d}"/></symbol></svg>`;
 
-const js = read('src', 'app.js').trim();
+// src/app.js and what it imports -> one script. Readable in the previews, small on the live site.
+const script = async (minify) => {
+  const { outputFiles } = await esbuild.build({ entryPoints: [p('src', 'app.js')], bundle: true, write: false, minify, format: 'iife', target: 'es2017', charset: 'utf8', legalComments: 'none' });
+  const code = outputFiles[0].text.trim();
+  if (code.includes('</script')) throw new Error('the script would end early');
+  return code;
+};
+const js = await script(false);
+const liveJs = await script(true);
 const skeleton = read('src', 'index.html');
 const parts = Object.fromEntries(Object.entries(PAGES).map(([name, page]) => [name, read('src', page.file).trim()]));
 const homeOf = {};       // which page an id is on
@@ -84,9 +96,6 @@ const IMAGES = {
 // The song, once there is one (tools/prepare_song.sh makes both files). Without it the sound button stays hidden.
 const SONG_PREVIEW = 'assets/music.mp3';
 const SONG_LIVE = process.env.SONG_LIVE || 'assets/music-live.mp3';
-
-// The wiped shapes the About page's pictures show through (tools/make_wipes.py). The styles name them as __WIPE_A__ and so on.
-const wipes = (address) => css.replace(/__WIPE_([A-Z0-9]+)__/g, (_, name) => address(`assets/wipe-${name.toLowerCase()}.webp`));
 
 const face = ([family, style, weight], src, display) =>
   `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:${display};src:url(${src}) format("woff2")}`;
@@ -130,7 +139,7 @@ function preview(opens) {
   for (const [marker, file] of Object.entries(IMAGES)) html = swap(html, marker, `data:image/${file.endsWith('png') ? 'png' : 'jpeg'};base64,${b64(file)}`, true);
   if (fs.existsSync(p(SONG_PREVIEW))) html = swap(html, '__MUSIC__', b64(SONG_PREVIEW));
   else html = swap(html, /\n?<script type="text\/plain" id="site-music-data"[^>]*>__MUSIC__<\/script>/, '');
-  html = swap(html, '/*__CSS__*/', wipes((file) => `data:image/webp;base64,${b64(file)}`));
+  html = swap(html, '/*__CSS__*/', css);
   html = swap(html, '/*__FONTS__*/', '\n' + FONTS.map((font) => face(font, `data:font/woff2;base64,${b64(font[3])}`, 'block')).join('\n') + '\n');
   html = swap(html, '/*__JS__*/', js);
   return finish(html);
@@ -151,7 +160,8 @@ function asset(file, name = path.basename(file)) {
   return (placed[file] = address);
 }
 
-function livePage(name, script) {
+const version = createHash('sha256').update(css + liveJs).digest('hex').slice(0, 10);
+function livePage(name) {
   const { title, description, address, share, form } = PAGES[name];
   let html = page([name], name);
 
@@ -204,10 +214,52 @@ function livePage(name, script) {
 
   // Notes for whoever edits the source stay in the source.
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/[ \t]*\n\s*/g, '\n').trim() + '\n';
-  html = swap(html, '/*__CSS__*/', wipes(asset));
+  html = swap(html, '/*__CSS__*/', css);
   html = swap(html, '/*__FONTS__*/', FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''));
-  html = swap(html, '/*__JS__*/', script);
+  html = swap(html, '/*__JS__*/', liveJs);
+  // Going from page to page swaps them in place (src/app.js), as long as both come from the same build.
+  html = swap(html, '<html lang="en">', `<html lang="en" data-build="${version}" data-pages="${Object.values(PAGES).map((page) => page.address).filter(Boolean).join(' ')}">`);
   return finish(html);
+}
+
+/* ---- The client portal: one page that runs as an app (src/portal) ---- */
+
+const PORTAL_IMAGES = { __IMG_PORTAL_STAVROS__: 'assets/portal-stavros.jpg', __IMG_PORTAL_GEORGIA__: 'assets/portal-georgia.jpg' };
+let portalSheet = null;
+const portalCss = () => (portalSheet ||= styles('portal/portal.css', 'portal.css'));
+async function portalScript(entry, address) {
+  const { outputFiles } = await esbuild.build({ entryPoints: [p('src', 'portal', entry)], bundle: true, write: false, minify: true, format: 'iife', target: 'es2020', jsx: 'automatic', jsxImportSource: 'preact', legalComments: 'none' });
+  let code = outputFiles[0].text.trim();
+  for (const [marker, file] of Object.entries(PORTAL_IMAGES)) code = swap(code, marker, address(file), true);
+  if (code.includes('</script')) throw new Error('the script would end early');
+  return code;
+}
+function portalPage({ head, sheet, fonts, script }) {
+  let html = read('src', 'portal', 'index.html');
+  html = swap(html, '<!--__HEAD__-->\n', head);
+  html = swap(html, '<!--__LOGO_SYMBOL__-->', symbol);
+  html = swap(html, '/*__CSS__*/', sheet);
+  html = swap(html, '/*__FONTS__*/', fonts);
+  html = swap(html, '<!--__SCRIPT__-->', script);
+  return finish(html);
+}
+async function portalPreview() {
+  const inside = (file) => `data:image/${path.extname(file) === '.webp' ? 'webp' : 'jpeg'};base64,${b64(file)}`;
+  return portalPage({
+    head: '', sheet: portalCss().replaceAll('__WIPE_GATE__', inside('assets/wipe-gate.webp')), fonts: FONTS.map((font) => face(font, `data:font/woff2;base64,${b64(font[3])}`, 'block')).join('\n'),
+    script: `<script>${await portalScript('preview.jsx', inside)}</script>`,
+  });
+}
+async function portalLive() {
+  const code = await portalScript('live.jsx', asset);
+  const address = `/assets/portal-${createHash('sha256').update(code).digest('hex').slice(0, 8)}.js`;
+  put(address, code);
+  return portalPage({
+    head: ['<link rel="icon" href="/favicon.ico" sizes="32x32">', '<link rel="icon" href="/favicon.svg" type="image/svg+xml">', '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+      ...FONTS.filter((font) => font[4]).map((font) => `<link rel="preload" href="${asset(font[3])}" as="font" type="font/woff2" crossorigin>`), ''].join('\n'),
+    sheet: portalCss().replaceAll('__WIPE_GATE__', asset('assets/wipe-gate.webp')), fonts: FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''),
+    script: `<script src="${address}"></script>`,
+  });
 }
 
 /* ---- Write everything ---- */
@@ -220,15 +272,19 @@ if (!process.env.LIVE_OUT) {
     fs.writeFileSync(p('dist', file), html);
     console.log(`dist/${file}  ${kb(html.length)}`);
   }
+  if (fs.existsSync(p('src', 'portal'))) {
+    const portal = await portalPreview();
+    fs.writeFileSync(p('dist', 'client-portal-preview.html'), portal);
+    console.log(`dist/client-portal-preview.html  ${kb(portal.length)}`);
+  }
 }
 
 fs.rmSync(live(), { recursive: true, force: true });
 fs.cpSync(p('live'), live(), { recursive: true });
-const script = (await esbuild.transform(js, { minify: true, target: 'es2017', legalComments: 'none' })).code.trim();
-if (script.includes('</script')) throw new Error('the script would end early');
 for (const name of Object.keys(PAGES)) {
-  const html = livePage(name, script);
+  const html = livePage(name);
   put(PAGES[name].output, html);
   console.log(`${path.relative(root, live(PAGES[name].output))}  ${kb(html.length)}`);
 }
-console.log(`(css ${kb(css.length)}, script ${kb(script.length)}, song: ${fs.existsSync(p(SONG_LIVE)) ? 'yes' : 'not yet'})`);
+if (PORTAL === 'live') { const html = await portalLive(); put('portal.html', html); console.log(`${path.relative(root, live('portal.html'))}  ${kb(html.length)}`); }
+console.log(`(css ${kb(css.length)}, script ${kb(liveJs.length)}, song: ${fs.existsSync(p(SONG_LIVE)) ? 'yes' : 'not yet'})`);
