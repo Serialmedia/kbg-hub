@@ -14,6 +14,10 @@ writes and what Vercel serves (the Vercel project kept its first name).
 The header, footer and head are in `src/index.html`, the styles in `src/input.css`, the behaviour in `src/app.js` and the
 fogged glass in `src/glass.js`. To put a photo behind fog, give its box `class="patch" data-glass="a-name" data-photo`.
 
+Behind the homepage's glass is a sauna, drawn and animated by `src/sauna.js` (no photo, nothing to download). Its colours are the
+constants at the top of that file. After changing the hero, run `node tools/make_share_and_icons.mjs` and build again: it takes the
+pictures that show when a link is shared.
+
 Going from page to page swaps the page in place instead of loading a new one, so the music never stops. Each page still has
 its own address and works on its own.
 

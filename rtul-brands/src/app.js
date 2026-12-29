@@ -1,5 +1,6 @@
 // The site's behaviour: the menu, going from page to page, the fogged glass, the swipe strips, the music and the two forms.
 import { clamp, fogUp, layFog, now, reduceMotion } from './glass.js';
+import { heatUp } from './sauna.js';
 
 (function () {
   var doc = document;
@@ -1024,6 +1025,7 @@ import { clamp, fogUp, layFog, now, reduceMotion } from './glass.js';
      Start
      ------------------------------------------------------------------ */
   function setUpPage(page) {
+    heatUp(page);
     layFog(page);
     setUpCovers(page);
     Array.prototype.forEach.call(page.querySelectorAll('[data-reel]'), setUpReel);

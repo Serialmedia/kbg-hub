@@ -13,14 +13,19 @@ const shared = `.site-head{position:absolute!important;inset:0 0 auto 0!importan
   .hero{padding-top:118px!important}.hero .zone{margin:0!important}
   .hero-foot{display:block!important;margin-top:0!important;padding-top:24px!important}`;
 const CARDS = {
+  // the headline and the whole sauna
   'share.jpg': { address: '/', wait: 9000, css: shared + `
-    .hero .display{font-size:132px!important}
-    .hero .lead{font-size:29px!important;line-height:1.3!important;max-width:760px!important}` },
+    .hero .zone--sauna{--room:200px!important;padding-top:34px!important}
+    .hero .display{font-size:126px!important}
+    .hero-foot,.hero .strip{display:none!important}` },
+  // the title, what the winner gets with its condition, and the host
   'share-pitch-your-brand.jpg': { address: '/pitch-your-brand', wait: 6500, css: shared + `
-    .hero .zone--stage{min-height:0!important;height:392px!important;padding-block:0!important}
-    .hero .display{font-size:112px!important}
-    .hero-foot{padding-top:20px!important}
-    .host-more{display:none!important}.host-name{font-size:38px!important}.host-role{font-size:22px!important}` },
+    .hero .zone--stage{min-height:0!important;height:366px!important;padding-block:0!important}
+    .hero .display{font-size:108px!important}
+    .hero-foot{display:grid!important;grid-template-columns:1.62fr 1fr!important;gap:36px!important;align-items:start!important;padding-top:18px!important}
+    .prize{gap:8px!important}.prize-line{font-size:41px!important}.prize-terms{font-size:21px!important}
+    .hero-foot--show .host{margin-top:4px!important;padding:2px 0 6px 34px!important}
+    .host-more{display:none!important}.host-name{font-size:30px!important}.host-role{font-size:20px!important}` },
 };
 for (const [file, card] of Object.entries(CARDS)) {
   const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 }); const page = await ctx.newPage();

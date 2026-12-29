@@ -190,6 +190,14 @@ class Glass {
     ctx.fill();
     ctx.restore();
 
+    // Lights in the room behind it, far out of focus: [x, y, radius, colour, strength].
+    for (const [x, y, r, [red, green, blue], strength] of this.zone.lights ? this.zone.lights(this.w, this.h) : []) {
+      const lamp = ctx.createRadialGradient(x * this.kx, y * this.ky, 0, x * this.kx, y * this.ky, r * this.kx);
+      for (const [at, share] of [[0, 1], [0.45, 0.4], [1, 0]]) lamp.addColorStop(at, `rgba(${red},${green},${blue},${strength * share})`);
+      ctx.fillStyle = lamp;
+      ctx.fillRect(0, 0, W, H);
+    }
+
     // Canvas has no dependable blur, so the text is drawn in the left half of a double-width sheet and only its (blurred)
     // shadow, cast into the right half, is kept.
     const lines = this.lines();
@@ -577,7 +585,7 @@ function lay(root) {
       glasses.push(glass);
       watchOver(glass);
     } catch (error) {                    // no canvas: leave it clear
-      const canvas = zone.querySelector('canvas');
+      const canvas = zone.querySelector(':scope > canvas');
       if (canvas) zone.removeChild(canvas);
       zone.classList.add('is-ready');
     }
