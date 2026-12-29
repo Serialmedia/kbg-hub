@@ -6,6 +6,7 @@ writes and what Vercel serves (the Vercel project kept its first name).
 | Address | Source |
 | --- | --- |
 | rtulbrands.com | `src/home.html` |
+| rtulbrands.com/services and the pages under it, such as rtulbrands.com/salon-coach | `src/services.mjs` |
 | rtulbrands.com/about | `src/about.html` |
 | rtulbrands.com/pitch-your-brand | `src/pitch-your-brand.html` |
 | pitchyourbrand.com | leads to the page above (`live/vercel.json`) |
@@ -20,6 +21,18 @@ pictures that show when a link is shared.
 
 Going from page to page swaps the page in place instead of loading a new one, so the music never stops. Each page still has
 its own address and works on its own.
+
+## Search engines
+
+Each thing owners search for has a page of its own, written in `src/services.mjs`. To add one, copy an entry there and give it its own
+`id`: the build puts it on the homepage, on /services, in the footer and in the sitemap, and describes it to search engines
+(schema.org data) from the same words. Keep every page worth opening for its own sake. Google treats near-copies made only to
+catch searches as spam. Then run `node tools/make_share_and_icons.mjs` for its share picture, and build again.
+
+Titles and descriptions, as Google shows them, are in `src/services.mjs` and at the top of `build.mjs`.
+
+`live/<32 letters and digits>.txt` is the site's IndexNow key: it lets us tell Bing and others about a new or changed page by opening
+`https://api.indexnow.org/indexnow?url=<the page>&key=<the key>`. Google doesn't take part; it reads the sitemap.
 
 ## Publish a change
 

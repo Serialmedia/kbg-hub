@@ -48,11 +48,9 @@ import { heatUp } from './sauna.js';
     // Leaving the mobile layout closes it too.
     if (win.matchMedia) {
       var onChange = function (event) { if (event.matches) setMenu(false); };
-      ['(min-width: 64rem)', '(min-width: 75rem)'].forEach(function (size) {
-        var desktop = win.matchMedia(size);
-        if (desktop.addEventListener) desktop.addEventListener('change', onChange);
-        else if (desktop.addListener) desktop.addListener(onChange);
-      });
+      var desktop = win.matchMedia('(min-width: 75rem)');
+      if (desktop.addEventListener) desktop.addEventListener('change', onChange);
+      else if (desktop.addListener) desktop.addListener(onChange);
     }
   }
 
@@ -98,6 +96,7 @@ import { heatUp } from './sauna.js';
     });
     Array.prototype.forEach.call(doc.querySelectorAll('[data-opens]'), function (el) {
       if (el.getAttribute('data-opens') === name) el.setAttribute('aria-current', 'page');
+      else if (el.getAttribute('data-opens') === page.getAttribute('data-under')) el.setAttribute('aria-current', 'true');
       else el.removeAttribute('aria-current');
     });
     var skip = doc.querySelector('[data-skip]');
@@ -282,6 +281,19 @@ import { heatUp } from './sauna.js';
     }
 
     try { history.pushState(null, '', '#' + id); } catch (error) { /* sandboxed previews */ }
+  });
+
+  // "Apply" on a service page ticks that service on the application form, unless something is ticked there already.
+  var wanted = '';
+  doc.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('a[data-wants]') : null;
+    if (link) wanted = link.getAttribute('data-wants');
+  }, true);
+  onOpen.push(function (page) {
+    var boxes = wanted ? Array.prototype.slice.call(page.querySelectorAll('input[name="lookingFor"]')) : [];
+    if (!boxes.length) return;
+    if (!boxes.some(function (box) { return box.checked; })) boxes.forEach(function (box) { box.checked = box.value === wanted; });
+    wanted = '';
   });
 
   // A preview: an address with a # in it, and the browser's back and forward buttons, can point to another page.

@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import esbuild from 'esbuild';
+import { HUB, SERVICES, footLinks, offers, servicePage, servicesPage } from './src/services.mjs';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
 const p = (...parts) => path.join(root, ...parts);
@@ -22,17 +23,22 @@ const SITE = 'https://rtulbrands.com';
 const PORTAL = process.env.PORTAL || 'preview';
 const PAGES = {
   home: { file: 'home.html', id: 'main', address: '/', output: 'index.html',
-    title: 'RTUL BRANDS | Beauty, health &amp; wellness advisory firm',
-    description: 'Operator led Advisory Firm building &amp; acquiring Beauty, Health &amp; Wellness Businesses.',
+    title: 'RTUL BRANDS | Salon, Spa &amp; Wellness Advisory Firm',
+    description: 'Operator-led advisory firm building and acquiring beauty, health, and wellness businesses. Salon coaching, spa marketing, content, and consulting.',
     share: ['share.jpg', 'The words “Build your brand. Grow with purpose.” on steamed-up glass wiped clear, with a teal sauna and its glowing stones behind.'],
     form: ['application-form', '/api/partner'] },
+  // /services and a page for each service, all from src/services.mjs
+  ...Object.fromEntries([HUB, ...SERVICES].map((service) => [service.id, {
+    html: service === HUB ? servicesPage() : servicePage(service), id: service.id, address: `/${service.id}`, output: `${service.id}.html`,
+    title: service.title, description: service.description, service,
+    share: [`share-${service.id}.jpg`, `The words “${service.headline.flat().join(' ')}” on steamed-up glass wiped clear, with a teal sauna wall behind.`] }])),
   show: { file: 'pitch-your-brand.html', id: 'pitch-your-brand', address: '/pitch-your-brand', output: 'pitch-your-brand.html',
-    title: 'Pitch Your Brand | RTUL BRANDS',
+    title: 'Pitch Your Brand YouTube Show | RTUL BRANDS',
     description: 'The YouTube show for beauty and wellness founders, hosted by Stavros Kyriacou. The Season 1 winner gets a $50K investment, subject to due diligence.',
     share: ['share-pitch-your-brand.jpg', 'A founder on stage in a spotlight, facing an audience, with the words “Pitch Your Brand” and “The Season 1 winner gets a $50K investment in their business, subject to due diligence once the show is over”.'],
     form: ['show-form', '/api/apply'] },
   about: { file: 'about.html', id: 'about', address: '/about', output: 'about.html',
-    title: 'About | RTUL BRANDS',
+    title: 'About RTUL BRANDS | Beauty, Health &amp; Wellness Advisory Firm',
     description: 'RTUL BRANDS is an operator-led advisory firm building and acquiring beauty, health, and wellness businesses. Meet the team.',
     share: ['share.jpg', 'The words “Build your brand. Grow with purpose.” on steamed-up glass wiped clear, with a teal sauna and its glowing stones behind.'] },
   missing: { file: '404.html', id: 'missing', address: null, output: '404.html',
@@ -66,8 +72,10 @@ const js = await script(false);
 const liveJs = await script(true);
 // Links to the client portal are only there once it is, and never in the previews, which don't have it.
 const LOGIN = PORTAL === 'live' && process.env.PORTAL_LINKS !== 'off';
-const skeleton = (login) => read('src', 'index.html').replace(/[ \t]*<!--portal-->([\s\S]*?)<!--\/portal-->\n/g, (whole, link) => (login ? `${link}\n` : ''));
-const parts = Object.fromEntries(Object.entries(PAGES).map(([name, page]) => [name, read('src', page.file).trim()]));
+const skeleton = (login) => read('src', 'index.html').replace(/[ \t]*<!--portal-->([\s\S]*?)<!--\/portal-->\n/g, (whole, link) => (login ? `${link}\n` : ''))
+  .replace('<!--__SERVICE_LINKS__-->', footLinks).replaceAll('__SERVICE_PAGES__', [HUB, ...SERVICES].map(({ id }) => id).join(' '));
+const parts = Object.fromEntries(Object.entries(PAGES).map(([name, page]) => [name, (page.html || read('src', page.file)).trim().replace('<!--__SERVICES__-->', () => offers())]));
+for (const [name, html] of Object.entries(parts)) if (!html.includes(`data-title="${PAGES[name].title}"`)) throw new Error(`the title of ${name} is not the same in its file and in build.mjs`);
 const homeOf = {};       // which page an id is on
 for (const [name, html] of Object.entries(parts)) for (const [, id] of html.matchAll(/\sid="([^"]+)"/g)) homeOf[id] = name;
 
@@ -129,6 +137,7 @@ function page(carries, opens, login = false) {
   // The header's button is for the page on screen, and its link in the nav is marked.
   html = swap(html, /(<a [^>]*data-for="([^"]*)")(?: hidden)?>/g, (whole, start, pages) => `${start}${pages.split(' ').includes(opens) ? '' : ' hidden'}>`, true);
   html = html.replaceAll(`data-opens="${opens}"`, `data-opens="${opens}" aria-current="page"`);
+  if (PAGES[opens].service && opens !== HUB.id) html = html.replaceAll(`data-opens="${HUB.id}"`, `data-opens="${HUB.id}" aria-current="true"`);
   return html;
 }
 
@@ -136,7 +145,7 @@ function page(carries, opens, login = false) {
 
 const b64 = (file) => fs.readFileSync(p(file)).toString('base64');
 function preview(opens) {
-  let html = page(['home', 'about', 'show'], opens);
+  let html = page(['home', HUB.id, ...SERVICES.map(({ id }) => id), 'about', 'show'], opens);
   html = swap(html, '<!--__HEAD__-->\n', '');
   for (const [marker, file] of Object.entries(IMAGES)) html = swap(html, marker, `data:image/${file.endsWith('png') ? 'png' : 'jpeg'};base64,${b64(file)}`, true);
   if (fs.existsSync(p(SONG_PREVIEW))) html = swap(html, '__MUSIC__', b64(SONG_PREVIEW));
@@ -162,6 +171,24 @@ function asset(file, name = path.basename(file)) {
   return (placed[file] = address);
 }
 
+// What search engines are told about a page, in their own format (schema.org). Everything in it is on the page as well.
+const plain = (html) => html.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&').replaceAll('&nbsp;', ' ');
+const FIRM = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'RTUL BRANDS', url: `${SITE}/` };
+function facts(name) {
+  const { address, description, service } = PAGES[name];
+  if (name === 'home') return [
+    { '@type': 'WebSite', '@id': `${SITE}/#website`, name: FIRM.name, alternateName: ['RTUL', 'RTUL BRANDS LLC', 'rtulbrands.com'], url: FIRM.url, publisher: { '@id': FIRM['@id'] } },
+    { ...FIRM, legalName: 'RTUL BRANDS LLC', alternateName: 'RTUL', description: plain(description), logo: { '@type': 'ImageObject', url: `${SITE}/logo.png`, width: 512, height: 512 },
+      address: { '@type': 'PostalAddress', addressRegion: 'NY', addressCountry: 'US' } },
+  ];
+  if (!service || service === HUB) return [];
+  return [
+    { '@type': 'Service', '@id': `${SITE}${address}#service`, name: service.name, serviceType: service.name, description: plain(description), url: SITE + address, provider: FIRM, audience: { '@type': 'BusinessAudience', audienceType: service.audience } },
+    { '@type': 'BreadcrumbList', itemListElement: [[HUB.name, PAGES[HUB.id].address], [service.name, address]].map(([label, at], i) => ({ '@type': 'ListItem', position: i + 1, name: label, item: SITE + at })) },
+    { '@type': 'FAQPage', mainEntity: service.answers.map(([question, answer]) => ({ '@type': 'Question', name: plain(question), acceptedAnswer: { '@type': 'Answer', text: plain(answer) } })) },
+  ];
+}
+
 const version = createHash('sha256').update(css + liveJs).digest('hex').slice(0, 10);
 function livePage(name) {
   const { title, description, address, share, form } = PAGES[name];
@@ -169,6 +196,8 @@ function livePage(name) {
 
   // The other pages' buttons go.
   html = swap(html, /\s*<a [^>]*data-for="[^"]*" hidden>[^<]*<\/a>/g, '', true);
+  // The footer stays while the pages around it are swapped, so its links are always whole addresses.
+  html = html.replace(/<footer[\s\S]*<\/footer>/, (foot) => foot.replace(/(<a\s[^>]*?)href="#([^"]*)"/g, (whole, start, id) => `${start}href="${PAGES[homeOf[id]].address}"`));
   // Links to a place on another page get that page's address.
   html = html.replace(/(<a\s[^>]*?)href="#([^"]*)"/g, (whole, start, id) => {
     if (id === 'top') return name === 'home' ? whole : `${start}href="${PAGES.home.address}"`;
@@ -211,7 +240,8 @@ function livePage(name) {
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     ...FONTS.filter((font) => font[4]).map((font) => `<link rel="preload" href="${asset(font[3])}" as="font" type="font/woff2" crossorigin>`));
-  if (name === 'home') head.push(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: 'RTUL BRANDS', url: SITE + '/' })}</script>`);
+  const said = facts(name);
+  if (said.length) head.push(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': said }).replace(/</g, '\\u003c')}</script>`);
   html = swap(html, '<!--__HEAD__-->', head.join('\n'));
 
   // Notes for whoever edits the source stay in the source.
@@ -220,7 +250,7 @@ function livePage(name) {
   html = swap(html, '/*__FONTS__*/', FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''));
   html = swap(html, '/*__JS__*/', liveJs);
   // Going from page to page swaps them in place (src/app.js), as long as both come from the same build.
-  html = swap(html, '<html lang="en">', `<html lang="en"${html.includes('href="/portal"') ? ' class="has-login"' : ''} data-build="${version}" data-pages="${Object.values(PAGES).map((page) => page.address).filter(Boolean).join(' ')}">`);
+  html = swap(html, '<html lang="en">', `<html lang="en" data-build="${version}" data-pages="${Object.values(PAGES).map((page) => page.address).filter(Boolean).join(' ')}">`);
   return finish(html);
 }
 
@@ -302,6 +332,7 @@ if (!process.env.LIVE_OUT) {
 
 fs.rmSync(live(), { recursive: true, force: true });
 fs.cpSync(p('live'), live(), { recursive: true });
+put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.values(PAGES).filter(({ address }) => address).map(({ address }) => `  <url><loc>${SITE}${address}</loc></url>`).join('\n')}\n</urlset>\n`);
 for (const name of Object.keys(PAGES)) {
   const html = livePage(name);
   put(PAGES[name].output, html);

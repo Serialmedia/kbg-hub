@@ -4,3 +4,4 @@ build/tailwind.css
 build/portal.css
 qa/live/*.png
 qa/portal/*.png
+qa/services/*.png
