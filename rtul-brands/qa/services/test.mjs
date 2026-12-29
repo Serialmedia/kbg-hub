@@ -35,6 +35,10 @@ const ids = SERVICES.map((s) => s.id), PAGES = ['/', '/services', ...ids.map((id
   ok(new Set(titles).size === PAGES.length && new Set(descriptions).size === PAGES.length, 'no two pages share a title or a description');
   await p.context().close();
 }
+{ // the tag that keeps the site verified in Google Search Console
+  const tag = /<head>[\s\S]*<meta name="google-site-verification" content="[\w-]{43}">[\s\S]*<\/head>/, with_ = []; for (const address of PAGES) if (tag.test((await get(address)).text)) with_.push(address);
+  ok(with_.join() === '/', 'the homepage, and only the homepage, carries Google’s verification tag', with_.join(' '));
+}
 /* 2. Structured data: it says what the page says */
 {
   const facts = async (address) => { const m = (await get(address)).text.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/); return m ? JSON.parse(m[1])['@graph'] : []; }, bad = [];

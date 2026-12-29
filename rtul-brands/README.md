@@ -32,7 +32,8 @@ catch searches as spam. Then run `node tools/make_share_and_icons.mjs` for its s
 Titles and descriptions, as Google shows them, are in `src/services.mjs` and at the top of `build.mjs`.
 
 `live/<32 letters and digits>.txt` is the site's IndexNow key: it lets us tell Bing and others about a new or changed page by opening
-`https://api.indexnow.org/indexnow?url=<the page>&key=<the key>`. Google doesn't take part; it reads the sitemap.
+`https://api.indexnow.org/indexnow?url=<the page>&key=<the key>`. Google doesn't take part; it reads the sitemap,
+which it knows from Google Search Console. The tag that proves the site is ours there is in `build.mjs`: leave it in.
 
 ## Publish a change
 

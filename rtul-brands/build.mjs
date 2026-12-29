@@ -240,6 +240,8 @@ function livePage(name) {
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
     ...FONTS.filter((font) => font[4]).map((font) => `<link rel="preload" href="${asset(font[3])}" as="font" type="font/woff2" crossorigin>`));
+  // Shows Google that the site is his (Search Console, kyriacousb@gmail.com). Taking it away ends that.
+  if (name === 'home') head.push('<meta name="google-site-verification" content="IIwPvcrwJQXvNTtVBhbIRcFP603j1wFxbTkdt1WYcjM">');
   const said = facts(name);
   if (said.length) head.push(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': said }).replace(/</g, '\\u003c')}</script>`);
   html = swap(html, '<!--__HEAD__-->', head.join('\n'));
