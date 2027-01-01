@@ -1,70 +1,119 @@
-<!-- The Pitch Your Brand page: rtulbrands.com/pitch-your-brand, where pitchyourbrand.com leads.
-     The questions, choices and field names match the columns of the inbox (live/api/apply.js), so change them together. -->
-<main id="pitch-your-brand" data-page="show" data-title="Pitch Your Brand YouTube Show | RTUL BRANDS" aria-labelledby="show-title" tabindex="-1">
+<!-- The Pitch Your Brand page: rtulbrands.com/pitch-your-brand, where pitchyourbrand.com will lead.
+     The questions, choices and field names match the show's current form, so the same inbox can take them over. -->
+<main id="pitch-your-brand" data-page="show" data-title="Pitch Your Brand YouTube Show | RTUL BRANDS" aria-labelledby="show-title" tabindex="-1" hidden>
 
-  <!-- 1. The stage -->
-  <section class="stage show-top g-black" data-ground="black" aria-labelledby="show-title">
-    <img class="stage-pic" src="__IMG_STAGE__" width="1620" height="910" alt="A founder stands in a spotlight on stage, facing a full audience, while a studio camera films." fetchpriority="high" decoding="async">
-    <div class="in">
-      <p class="kicker">Beauty &amp; wellness YouTube show</p>
-      <h1 id="show-title"><span class="l">Pitch </span><span class="l">Your </span><span class="l">Brand</span></h1>
-      <p class="prize"><span>The Season&nbsp;1 winner gets a $50K&nbsp;investment in their business.</span> <span class="terms">Subject to due diligence once the show is&nbsp;over.</span></p>
-      <div class="row"><a class="btn" href="#show-apply">Apply to be on the show</a></div>
-      <p class="host"><b>Hosted by Stavros&nbsp;Kyriacou,</b> Founder of RTUL BRANDS and an investor in Omorfia Salons and Day&nbsp;Spas, OMO&nbsp;Med&nbsp;Spas, Kyriacou&nbsp;Cosmetics and&nbsp;more</p>
+  <!-- 1. The stage, behind fogged glass. The page wipes it clear as you arrive; a finger or the pointer wipes it too. -->
+  <section class="hero" aria-labelledby="show-title">
+    <div class="wrap">
+      <p class="sc">Beauty &amp; wellness YouTube show</p>
+    </div>
+
+    <div class="zone zone--stage" data-glass="show" data-sweep="all">
+      <img class="stage-img" src="__IMG_STAGE__" width="1620" height="910" alt="A founder stands in a spotlight on stage, facing a full audience, while a studio camera films." decoding="async" draggable="false">
+      <span class="s stage-lights" aria-hidden="true"></span>
+      <div class="wrap">
+        <h1 class="display" id="show-title">
+          <span class="s"><span class="l">Pitch</span></span>
+          <span class="s"><span class="l">Your</span></span>
+          <span class="s"><span class="l">Brand</span></span>
+        </h1>
+      </div>
+      <span class="s stage-floor" aria-hidden="true"></span>
+    </div>
+
+    <div class="wrap">
+      <div class="hero-foot hero-foot--show">
+        <div>
+          <p class="prize"><span class="prize-line">The Season&nbsp;1 winner gets a $50K&nbsp;investment in their business.</span> <span class="prize-terms">Subject to due diligence once the show is&nbsp;over.</span></p>
+          <div class="cta-row">
+            <a class="btn" href="#show-apply">Apply to be on the show</a>
+          </div>
+        </div>
+        <p class="host"><span class="host-name">Hosted by Stavros&nbsp;Kyriacou,</span> <span class="host-role">Founder of RTUL BRANDS <span class="host-more">and an investor in Omorfia Salons and Day&nbsp;Spas, OMO&nbsp;Med&nbsp;Spas, Kyriacou&nbsp;Cosmetics and&nbsp;more</span></span></p>
+      </div>
     </div>
   </section>
 
   <!-- 2. How it works -->
-  <section class="g-gray block" data-ground="gray" aria-labelledby="show-steps-title">
-    <div class="in">
-      <h2 id="show-steps-title"><span class="l soft">How it works </span>Three steps to the show.</h2>
-      <p class="under">Beauty and wellness founders pitch their brands on camera.</p>
+  <section class="section" aria-labelledby="show-steps-title">
+    <div class="wrap">
+      <p class="sc">How it works</p>
+      <div class="head">
+        <h2 class="h2" id="show-steps-title">Three steps to the show.</h2>
+        <p class="lead">Beauty and wellness founders pitch their brands on camera.</p>
+      </div>
+
       <ol role="list" class="steps">
-        <li><span class="n" aria-hidden="true">1</span><div><h3>You apply</h3><p>Tell us about your business, your story, and your vision.</p></div></li>
-        <li><span class="n" aria-hidden="true">2</span><div><h3>We review</h3><p>Our team reviews every application. If there’s a fit, we may contact you to learn more.</p></div></li>
-        <li><span class="n" aria-hidden="true">3</span><div><h3>You pitch</h3><p>Selected founders may be invited to pitch their brand on camera. One of them wins Season&nbsp;1.</p></div></li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">1</span>
+          <div>
+            <h3>You apply</h3>
+            <p>Tell us about your business, your story, and your vision.</p>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">2</span>
+          <div>
+            <h3>We review</h3>
+            <p>Our team reviews every application. If there’s a fit, we may contact you to learn more.</p>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step-num" aria-hidden="true">3</span>
+          <div>
+            <h3>You pitch</h3>
+            <p>Selected founders may be invited to pitch their brand on camera. One of them wins Season&nbsp;1.</p>
+          </div>
+        </li>
       </ol>
     </div>
   </section>
 
-  <!-- 3. The application. site.js checks it and sends it. -->
-  <section class="g-black block" id="show-apply" data-ground="black" aria-labelledby="show-apply-title" tabindex="-1">
-    <div class="in show-form">
-      <div data-rest>
-        <h2 id="show-apply-title"><span class="l">You built </span><span class="l">the brand. </span><span class="l">Now let the </span><span class="l">world see it.</span></h2>
-        <p class="under">Apply to be on the show. We’re looking for skincare, cosmetics, haircare, salon, spa, wellness, wellness tech, healthcare, and fitness brands at any stage.</p>
-        <!--__NO_SCRIPT__-->
+  <!-- 3. The application -->
+  <section class="apply" aria-labelledby="show-apply-title">
+    <div id="show-apply" tabindex="-1">
+      <div class="zone" data-glass="show-apply">
+        <div class="wrap">
+          <h2 class="display display--sm" id="show-apply-title">
+            <span class="s"><span class="l">You built </span><span class="l">the brand.</span></span>
+            <span class="s"><em><span class="l">Now let the </span><span class="l">world see it.</span></em></span>
+          </h2>
+        </div>
       </div>
-        <form id="show-form" method="post" aria-labelledby="show-apply-title">
-          <div data-questions>
-          <p class="tip">Skip anything marked optional.</p>
 
-          <div class="summary" id="show-form-errors" role="group" aria-labelledby="show-form-errors-title" tabindex="-1" data-summary hidden>
+      <div class="wrap apply-body">
+        <p class="lead">Apply to be on the show. We’re looking for skincare, cosmetics, haircare, salon, spa, wellness, wellness tech, healthcare, and fitness brands at any stage.</p>
+
+        <!-- Checked in the page. The live build gives this form the address that files its answers; without one it is a preview. -->
+        <form id="show-form" method="post" aria-labelledby="show-apply-title">
+          <p class="form-note">Skip anything marked optional.</p>
+
+          <div class="summary" id="show-form-errors" role="group" aria-labelledby="show-form-errors-title" tabindex="-1" hidden>
             <p class="summary-title" id="show-form-errors-title"></p>
-            <ul role="list"></ul>
+            <ul role="list" class="summary-list"></ul>
           </div>
 
           <div class="fields">
             <div class="field" data-field="name">
-              <label class="label" for="show-name">Full name</label>
+              <label class="field-label" for="show-name">Full name</label>
               <input class="control" id="show-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="show-name-error">
-              <p class="error" id="show-name-error" hidden></p>
+              <p class="field-error" id="show-name-error" hidden></p>
             </div>
 
             <div class="field" data-field="email">
-              <label class="label" for="show-email">Email</label>
+              <label class="field-label" for="show-email">Email</label>
               <input class="control" id="show-email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="200" required aria-describedby="show-email-error">
-              <p class="error" id="show-email-error" hidden></p>
+              <p class="field-error" id="show-email-error" hidden></p>
             </div>
 
             <div class="field" data-field="brand">
-              <label class="label" for="show-brand">Brand name</label>
+              <label class="field-label" for="show-brand">Brand name</label>
               <input class="control" id="show-brand" name="brand" type="text" autocomplete="organization" maxlength="160" required aria-describedby="show-brand-error">
-              <p class="error" id="show-brand-error" hidden></p>
+              <p class="field-error" id="show-brand-error" hidden></p>
             </div>
 
             <div class="field" data-field="category">
-              <label class="label" for="show-category">Category</label>
+              <label class="field-label" for="show-category">Category</label>
               <select class="control" id="show-category" name="category" required aria-describedby="show-category-error">
                 <option value="" selected disabled>Choose a category</option>
                 <option>Skincare</option>
@@ -78,40 +127,40 @@
                 <option>Fitness</option>
                 <option>Other beauty or wellness</option>
               </select>
-              <p class="error" id="show-category-error" hidden></p>
+              <p class="field-error" id="show-category-error" hidden></p>
             </div>
 
             <div class="field" data-field="website">
-              <div class="label">
+              <div class="field-label">
                 <label for="show-website">Website</label>
-                <span class="hint" id="show-website-hint">Optional</span>
+                <span class="field-hint" id="show-website-hint">Optional</span>
               </div>
               <input class="control" id="show-website" name="website" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="300" aria-describedby="show-website-hint show-website-error">
-              <p class="error" id="show-website-error" hidden></p>
+              <p class="field-error" id="show-website-error" hidden></p>
             </div>
 
             <div class="field" data-field="instagram">
-              <div class="label">
+              <div class="field-label">
                 <label for="show-instagram">Instagram</label>
-                <span class="hint" id="show-instagram-hint">Optional</span>
+                <span class="field-hint" id="show-instagram-hint">Optional</span>
               </div>
               <input class="control" id="show-instagram" name="instagram" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" aria-describedby="show-instagram-hint show-instagram-error">
-              <p class="error" id="show-instagram-error" hidden></p>
+              <p class="field-error" id="show-instagram-error" hidden></p>
             </div>
 
             <div class="field" data-field="founded">
-              <div class="label">
+              <div class="field-label">
                 <label for="show-founded">Year founded</label>
-                <span class="hint" id="show-founded-hint">Optional</span>
+                <span class="field-hint" id="show-founded-hint">Optional</span>
               </div>
               <input class="control" id="show-founded" name="founded" type="text" inputmode="numeric" autocomplete="off" maxlength="4" aria-describedby="show-founded-hint show-founded-error">
-              <p class="error" id="show-founded-error" hidden></p>
+              <p class="field-error" id="show-founded-error" hidden></p>
             </div>
 
             <div class="field" data-field="stage">
-              <div class="label">
+              <div class="field-label">
                 <label for="show-stage">Business stage</label>
-                <span class="hint" id="show-stage-hint">Optional</span>
+                <span class="field-hint" id="show-stage-hint">Optional</span>
               </div>
               <select class="control" id="show-stage" name="stage" aria-describedby="show-stage-hint">
                 <option value="" selected>Choose a stage</option>
@@ -123,9 +172,9 @@
             </div>
 
             <div class="field" data-field="revenue">
-              <div class="label">
+              <div class="field-label">
                 <label for="show-revenue">Annual revenue</label>
-                <span class="hint" id="show-revenue-hint">Optional</span>
+                <span class="field-hint" id="show-revenue-hint">Optional</span>
               </div>
               <select class="control" id="show-revenue" name="revenue" aria-describedby="show-revenue-hint">
                 <option selected>Prefer not to say</option>
@@ -139,9 +188,9 @@
             </div>
 
             <div class="field" data-field="capital">
-              <div class="label">
+              <div class="field-label">
                 <label for="show-capital">Capital sought</label>
-                <span class="hint" id="show-capital-hint">Optional</span>
+                <span class="field-hint" id="show-capital-hint">Optional</span>
               </div>
               <select class="control" id="show-capital" name="capital" aria-describedby="show-capital-hint">
                 <option selected>Not currently raising / unsure</option>
@@ -153,35 +202,41 @@
               </select>
             </div>
 
-            <div class="field wide" data-field="about">
-              <label class="label" for="show-about">Tell us about your business</label>
-              <p class="help" id="show-about-hint">What do you sell, who do you serve, and what makes your brand different?</p>
+            <div class="field field--wide" data-field="about">
+              <label class="field-label" for="show-about">Tell us about your business</label>
+              <p class="field-help" id="show-about-hint">What do you sell, who do you serve, and what makes your brand different?</p>
               <textarea class="control" id="show-about" name="about" rows="4" maxlength="4000" required aria-describedby="show-about-hint show-about-error"></textarea>
-              <p class="error" id="show-about-error" hidden></p>
+              <p class="field-error" id="show-about-error" hidden></p>
             </div>
 
-            <div class="field wide" data-field="pitch">
-              <label class="label" for="show-pitch">Why should we feature your brand?</label>
-              <p class="help" id="show-pitch-hint">Your story, your vision, and why your brand deserves the spotlight.</p>
+            <div class="field field--wide" data-field="pitch">
+              <label class="field-label" for="show-pitch">Why should we feature your brand?</label>
+              <p class="field-help" id="show-pitch-hint">Your story, your vision, and why your brand deserves the spotlight.</p>
               <textarea class="control" id="show-pitch" name="pitch" rows="4" maxlength="4000" required aria-describedby="show-pitch-hint show-pitch-error"></textarea>
-              <p class="error" id="show-pitch-error" hidden></p>
+              <p class="field-error" id="show-pitch-error" hidden></p>
             </div>
 
-            <div class="field wide" data-field="use">
-              <div class="label">
+            <div class="field field--wide" data-field="use">
+              <div class="field-label">
                 <label for="show-use">What would you use an investment for?</label>
-                <span class="hint" id="show-use-hint">Optional</span>
+                <span class="field-hint" id="show-use-hint">Optional</span>
               </div>
               <textarea class="control" id="show-use" name="use" rows="4" maxlength="4000" aria-describedby="show-use-hint"></textarea>
             </div>
           </div>
 
-          <div role="alert" data-failed></div>
-          <div class="act"><button class="btn" type="submit">Submit application</button></div>
-          <p class="note">Applying doesn’t guarantee a spot on the show or an investment. The Season&nbsp;1 winner’s $50K investment is subject to due diligence once the show is over.</p>
+          <div class="submit-row">
+            <button class="btn" type="submit">Submit application</button>
+            <div class="submit-notes">
+              <p class="form-note">Applying doesn’t guarantee a spot on the show or an investment. The Season&nbsp;1 winner’s $50K investment is subject to due diligence once the show is over.</p>
+              <p class="form-note" data-form-note>Preview: this form isn’t connected yet, so nothing is sent.</p>
+            </div>
           </div>
-          <div class="status" tabindex="-1" data-sent hidden></div>
+
+          <div role="status" data-form-status></div>
         </form>
+      </div>
     </div>
   </section>
+
 </main>

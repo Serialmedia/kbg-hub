@@ -1,7 +1,7 @@
 /* The client portal. It starts from the site's own styles (type, colours, buttons, fields) and adds what a tool needs.
    The site's idea is kept to two places: signing in wipes the fog off the screen, and the next meeting is the one clear
    pane on the fog. The rest is rules, rows and plain words. */
-@import "./base.css";
+@import "../input.css";
 @source "./*.jsx";
 
 @layer components {

@@ -4,8 +4,8 @@
   "description": "The source of rtulbrands.com",
   "scripts": {
     "build": "PORTAL=live LIVE_OUT=../pitch-your-brand node build.mjs",
-    "preview": "PORTAL=live node build.mjs && node qa/live/open.mjs",
-    "test": "PORTAL=live node build.mjs && node qa/live/test.mjs && node qa/services/test.mjs",
+    "preview": "node build.mjs",
+    "test": "PORTAL=live node build.mjs && PORTAL=live node qa/live/test.mjs && node qa/services/test.mjs && node qa/services/fit.mjs",
     "test:portal": "PORTAL=live node build.mjs && node qa/portal/server.test.mjs && node qa/portal/live.test.mjs && node qa/portal/preview.test.mjs"
   },
   "devDependencies": {

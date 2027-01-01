@@ -1,6 +1,6 @@
 // Signing in: an email address, then the code sent to it. The title sits behind the site's fogged glass.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { layFog } from './glass.js';
+import { layFog } from '../glass.js';
 import { Button, Field } from './ui.jsx';
 import { EMAIL } from './rules.js';
 
