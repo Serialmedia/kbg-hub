@@ -1,18 +1,15 @@
 // Builds the site from src/ (pages, styles, script), assets/ (photos, logos), fonts/ and live/ (what only the live site has).
 //
-//   dist/live/                        the site as it goes live: the folder Vercel serves
-//   dist/rtul-brands-website.html     a preview in one file: every page, opening on the homepage
-//   dist/about-page.html              the same preview, opening on the About page
-//   dist/pitch-your-brand-page.html   and opening on the Pitch Your Brand page
+//   dist/live/                        the site as it goes live: the folder Vercel serves (`npm run preview` opens it on this computer)
 //   dist/client-portal-preview.html   the client portal on made-up data, seen from either side
 //
-// The previews carry everything inside them and send nothing. Only the live build connects the two application forms.
+// Every page is one file with its styles and script inside, and its letters and pictures beside it.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import esbuild from 'esbuild';
-import { HUB, SERVICES, footLinks, offers, servicePage, servicesPage } from './src/services.mjs';
+import { HUB, SERVICES, fiveNumbers, footLinks, offers, servicePage, servicesPage } from './src/services.mjs';
 
 const root = path.dirname(new URL(import.meta.url).pathname);
 const p = (...parts) => path.join(root, ...parts);
@@ -21,39 +18,41 @@ const read = (...parts) => fs.readFileSync(p(...parts), 'utf8');
 const SITE = 'https://rtulbrands.com';
 // The client portal: 'preview' builds only its preview, 'live' also puts it on the site at /portal.
 const PORTAL = process.env.PORTAL || 'preview';
+// What each page is called, and what its button in the bar says. `long` is for the wordier buttons, which need more room on a phone.
+const PITCH = { text: 'Apply to pitch', to: 'apply' };
+const WORK = { text: 'Apply to work with us', to: 'apply', long: true };
 const PAGES = {
-  home: { file: 'home.html', id: 'main', address: '/', output: 'index.html',
+  home: { file: 'home.html', id: 'main', address: '/', output: 'index.html', button: PITCH,
     title: 'RTUL BRANDS | Salon, Spa &amp; Wellness Advisory Firm',
     description: 'Operator-led advisory firm building and acquiring beauty, health, and wellness businesses. Salon coaching, spa marketing, content, and consulting.',
-    share: ['share.jpg', 'The words “Build your brand. Grow with purpose.” on steamed-up glass wiped clear, with a teal sauna and its glowing stones behind.'],
+    share: ['share.jpg', 'The words “Build your brand. Grow with purpose.” in black on a white sky, above the Omorfia building and its sign.'],
     form: ['application-form', '/api/partner'] },
   // /services and a page for each service, all from src/services.mjs
   ...Object.fromEntries([HUB, ...SERVICES].map((service) => [service.id, {
-    html: service === HUB ? servicesPage() : servicePage(service), id: service.id, address: `/${service.id}`, output: `${service.id}.html`,
+    html: service === HUB ? servicesPage() : servicePage(service), id: service.id, address: `/${service.id}`, output: `${service.id}.html`, button: { ...WORK, wants: service.wants },
     title: service.title, description: service.description, service,
-    share: [`share-${service.id}.jpg`, `The words “${service.headline.flat().join(' ')}” on steamed-up glass wiped clear, with a teal sauna wall behind.`] }])),
-  show: { file: 'pitch-your-brand.html', id: 'pitch-your-brand', address: '/pitch-your-brand', output: 'pitch-your-brand.html',
+    share: [`share-${service.id}.jpg`, service === HUB ? `The words “${service.headline.flat().join(' ')}” in white on black, above a row of six things: hair shears, a red lipstick, rolled towels, a camera lens, a serum bottle and a kettlebell.` : `The words “${service.headline.flat().join(' ')}” in white on black, beside this: ${service.thing[1]}`] }])),
+  show: { file: 'pitch-your-brand.html', id: 'pitch-your-brand', address: '/pitch-your-brand', output: 'pitch-your-brand.html', button: { text: 'Apply to be on the show', to: 'show-apply', long: true },
     title: 'Pitch Your Brand YouTube Show | RTUL BRANDS',
     description: 'The YouTube show for beauty and wellness founders, hosted by Stavros Kyriacou. The Season 1 winner gets a $50K investment, subject to due diligence.',
     share: ['share-pitch-your-brand.jpg', 'A founder on stage in a spotlight, facing an audience, with the words “Pitch Your Brand” and “The Season 1 winner gets a $50K investment in their business, subject to due diligence once the show is over”.'],
     form: ['show-form', '/api/apply'] },
-  about: { file: 'about.html', id: 'about', address: '/about', output: 'about.html',
+  about: { file: 'about.html', id: 'about', address: '/about', output: 'about.html', button: PITCH,
     title: 'About RTUL BRANDS | Beauty, Health &amp; Wellness Advisory Firm',
     description: 'RTUL BRANDS is an operator-led advisory firm building and acquiring beauty, health, and wellness businesses. Meet the team.',
-    share: ['share.jpg', 'The words “Build your brand. Grow with purpose.” on steamed-up glass wiped clear, with a teal sauna and its glowing stones behind.'] },
-  missing: { file: '404.html', id: 'missing', address: null, output: '404.html',
+    share: ['share.jpg', 'The words “Build your brand. Grow with purpose.” in black on a white sky, above the Omorfia building and its sign.'] },
+  missing: { file: '404.html', id: 'missing', address: null, output: '404.html', button: PITCH,
     title: 'Page not found | RTUL BRANDS',
     description: 'This page doesn’t exist.' },
 };
 
 /* ---- The pieces ---- */
 
-// Tailwind -> CSS
-const styles = (from, to) => {
-  execFileSync(p('node_modules', '.bin', 'tailwindcss'), ['-i', p('src', from), '-o', p('build', to), '--minify'], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
-  return read('build', to).trim();
-};
-const css = styles('input.css', 'tailwind.css');
+// src/site.css -> what the pages carry: every page except the portal has the same styles, and the same script from src/site.js.
+const minify = async (code, loader) => (await esbuild.transform(code, { loader, minify: true, target: loader === 'css' ? ['safari15.4', 'chrome103', 'firefox103'] : 'es2018', charset: 'utf8', legalComments: 'none' })).code.trim();
+const css = await minify(read('src', 'site.css'), 'css');
+const js = `(()=>{${await minify(read('src', 'site.js'), 'js')}})()`;
+if (js.includes('</script') || css.includes('</style')) throw new Error('the page would end early');
 
 // Logo symbol (traced from the supplied PNG by tools/trace_logo.py)
 const logo = JSON.parse(read('build', 'rtul-wordmark.json'));
@@ -61,51 +60,55 @@ const symbol =
   `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">` +
   `<symbol id="rtul-wordmark" viewBox="${logo.viewBox}"><path fill="currentColor" fill-rule="evenodd" d="${logo.d}"/></symbol></svg>`;
 
-// src/app.js and what it imports -> one script. Readable in the previews, small on the live site.
-const script = async (minify) => {
-  const { outputFiles } = await esbuild.build({ entryPoints: [p('src', 'app.js')], bundle: true, write: false, minify, format: 'iife', target: 'es2017', charset: 'utf8', legalComments: 'none' });
-  const code = outputFiles[0].text.trim();
-  if (code.includes('</script')) throw new Error('the script would end early');
-  return code;
+const icon = (size, width, d) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+const ICONS = {
+  __TICK__: icon(18, 3.2, 'M5 12.5l5 5L19.500 7'),
+  __ON__: icon(28, 2.4, 'M9.500 5.500L16 12l-6.500 6.500').replace('<svg ', '<svg class="on" ') + icon(28, 3, 'M4.500 12.500l5.500 5.500L20 6.500').replace('<svg ', '<svg class="done" '),
 };
-const js = await script(false);
-const liveJs = await script(true);
-// Links to the client portal are only there once it is, and never in the previews, which don't have it.
+
+// Links to the client portal are only there once it is.
 const LOGIN = PORTAL === 'live' && process.env.PORTAL_LINKS !== 'off';
-const skeleton = (login) => read('src', 'index.html').replace(/[ \t]*<!--portal-->([\s\S]*?)<!--\/portal-->\n/g, (whole, link) => (login ? `${link}\n` : ''))
-  .replace('<!--__SERVICE_LINKS__-->', footLinks).replaceAll('__SERVICE_PAGES__', [HUB, ...SERVICES].map(({ id }) => id).join(' '));
-const parts = Object.fromEntries(Object.entries(PAGES).map(([name, page]) => [name, (page.html || read('src', page.file)).trim().replace('<!--__SERVICES__-->', () => offers())]));
+const skeleton = read('src', 'index.html').replace(/[ \t]*<!--portal-->([\s\S]*?)<!--\/portal-->\n/g, (whole, link) => (LOGIN ? `${link}\n` : '')).replace('<!--__SERVICE_LINKS__-->', footLinks);
+const parts = Object.fromEntries(Object.entries(PAGES).map(([name, page]) => [name, (page.html || read('src', page.file)).trim()
+  .replace('<!--__SERVICES__-->', () => offers()).replace('<!--__NUMBERS__-->', () => fiveNumbers('home')).replace(/__(TICK|ON)__/g, (marker) => ICONS[marker])]));
 for (const [name, html] of Object.entries(parts)) if (!html.includes(`data-title="${PAGES[name].title}"`)) throw new Error(`the title of ${name} is not the same in its file and in build.mjs`);
 const homeOf = {};       // which page an id is on
 for (const [name, html] of Object.entries(parts)) for (const [, id] of html.matchAll(/\sid="([^"]+)"/g)) homeOf[id] = name;
 
-// Fonts (SIL Open Font License). Fraunces is cut down to the three static styles the page uses (tools/make_fonts.py).
-const FONTS = [
+// Fonts (SIL Open Font License). RTUL Sans is Mona Sans, cut down to what the pages use and renamed, as its licence asks (tools/make_font.py).
+const FONT = ['RTUL Sans', 'normal', '400 700', 'fonts/rtul-sans.woff2', true, 'fallback'];
+// The client portal has two of its own. Fraunces is cut down to the three static styles it uses.
+const PORTAL_FONTS = [
   // family, style, weight, file, needed at once, while it loads: 'block' waits a moment, 'swap' shows a system font
   ['Fraunces', 'normal', '300', 'fonts/fraunces-display-normal.woff2', true, 'block'],
   ['Fraunces', 'italic', '300', 'fonts/fraunces-display-italic.woff2', true, 'block'],
   ['Fraunces Text', 'italic', '400', 'fonts/fraunces-text-italic.woff2', false, 'block'],
   ['Instrument Sans', 'normal', '400 700', 'fonts/instrument-sans.woff2', true, 'swap'],
 ];
+const THINGS = SERVICES.map(({ thing }) => thing[0]);
 const IMAGES = {
-  __IMG_OMORFIA_PHOTO__: 'assets/omorfia-photo.jpg',
+  __IMG_HERO_WIDE__: 'assets/hero-wide.webp',
+  __IMG_HERO_PHONE__: 'assets/hero-phone.webp',
+  __IMG_NAME_WIDE_DIM__: 'assets/name-wide-dim.webp',
+  __IMG_NAME_WIDE_LIT__: 'assets/name-wide-lit.webp',
+  __IMG_NAME_PHONE_DIM__: 'assets/name-phone-dim.webp',
+  __IMG_NAME_PHONE_LIT__: 'assets/name-phone-lit.webp',
+  ...Object.fromEntries(THINGS.flatMap((name) => [[`__IMG_OBJECT_${name.toUpperCase()}__`, `assets/object-${name}.webp`], [`__IMG_BIG_${name.toUpperCase()}__`, `assets/big-${name}.webp`]])),
   __IMG_OMORFIA_LOGO__: 'assets/omorfia-logo.png',
-  __IMG_KYRIACOU_PHOTO__: 'assets/kyriacou-photo.jpg',
   __IMG_KYRIACOU_LOGO__: 'assets/kyriacou-logo.png',
   __IMG_OMO_LOGO__: 'assets/omo-logo.png',
-  __IMG_OMO_PHOTO__: 'assets/omo-photo.jpg',
-  __IMG_STAGE__: 'assets/stage-photo.jpg',
-  __IMG_ABOUT_SALON__: 'assets/about-salon.jpg',
-  __IMG_ABOUT_HALL__: 'assets/about-hall.jpg',
-  __IMG_ABOUT_OMORFIA__: 'assets/about-omorfia.jpg',
-  __IMG_ABOUT_SKINCARE__: 'assets/about-skincare.jpg',
-  __IMG_ABOUT_OMO__: 'assets/about-omo.jpg',
-  __IMG_TEAM_STAVROS__: 'assets/team-stavros.jpg',
-  __IMG_TEAM_GEORGIA__: 'assets/team-georgia.jpg',
+  __IMG_OMORFIA__: 'assets/omorfia-bw.webp',
+  __IMG_KYRIACOU__: 'assets/kyriacou-bw.webp',
+  __IMG_OMO__: 'assets/omo-bw.webp',
+  __IMG_SALON__: 'assets/salon-bw.webp',
+  __IMG_HALL__: 'assets/hall-bw.webp',
+  __IMG_STAGE__: 'assets/stage-bw.webp',
+  __IMG_STAGE_WIDE__: 'assets/stage-wide.webp',
+  __IMG_FACE_STAVROS__: 'assets/face-stavros.webp',
+  __IMG_FACE_GEORGIA__: 'assets/face-georgia.webp',
+  __IMG_TEAM_STAVROS__: 'assets/team-stavros-bw.webp',
+  __IMG_TEAM_GEORGIA__: 'assets/team-georgia-bw.webp',
 };
-// The song, once there is one (tools/prepare_song.sh makes both files). Without it the sound button stays hidden.
-const SONG_PREVIEW = 'assets/music.mp3';
-const SONG_LIVE = process.env.SONG_LIVE || 'assets/music-live.mp3';
 
 const face = ([family, style, weight], src, display) =>
   `@font-face{font-family:"${family}";font-style:${style};font-weight:${weight};font-display:${display};src:url(${src}) format("woff2")}`;
@@ -122,41 +125,9 @@ const finish = (html) => {
   return html;
 };
 
-// The pages named in carries, opening on the one named in opens.
-function page(carries, opens, login = false) {
-  let html = skeleton(login);
-  html = swap(html, '__TITLE__', PAGES[opens].title);
-  html = swap(html, '__DESCRIPTION__', PAGES[opens].description);
-  html = swap(html, '<!--__PAGES__-->', carries.map((name) => {
-    const [tag] = parts[name].match(/<main [^>]*>/);
-    const shown = tag.replace(/ hidden>$/, '>');
-    return parts[name].replace(tag, () => (name === opens ? shown : shown.replace(/>$/, ' hidden>')));
-  }).join('\n\n'));
-  html = swap(html, '<!--__LOGO_SYMBOL__-->', symbol);
-  html = swap(html, 'href="#main" data-skip', `href="#${PAGES[opens].id}" data-skip`);
-  // The header's button is for the page on screen, and its link in the nav is marked.
-  html = swap(html, /(<a [^>]*data-for="([^"]*)")(?: hidden)?>/g, (whole, start, pages) => `${start}${pages.split(' ').includes(opens) ? '' : ' hidden'}>`, true);
-  html = html.replaceAll(`data-opens="${opens}"`, `data-opens="${opens}" aria-current="page"`);
-  if (PAGES[opens].service && opens !== HUB.id) html = html.replaceAll(`data-opens="${HUB.id}"`, `data-opens="${HUB.id}" aria-current="true"`);
-  return html;
-}
-
-/* ---- The previews: one file each ---- */
-
 const b64 = (file) => fs.readFileSync(p(file)).toString('base64');
-function preview(opens) {
-  let html = page(['home', HUB.id, ...SERVICES.map(({ id }) => id), 'about', 'show'], opens);
-  html = swap(html, '<!--__HEAD__-->\n', '');
-  for (const [marker, file] of Object.entries(IMAGES)) html = swap(html, marker, `data:image/${file.endsWith('png') ? 'png' : 'jpeg'};base64,${b64(file)}`, true);
-  if (fs.existsSync(p(SONG_PREVIEW))) html = swap(html, '__MUSIC__', b64(SONG_PREVIEW));
-  else html = swap(html, /\n?<script type="text\/plain" id="site-music-data"[^>]*>__MUSIC__<\/script>/, '');
-  html = swap(html, '/*__CSS__*/', css);
-  html = swap(html, '/*__FONTS__*/', '\n' + FONTS.map((font) => face(font, `data:font/woff2;base64,${b64(font[3])}`, 'block')).join('\n') + '\n');
-  html = swap(html, '/*__JS__*/', js);
-  return finish(html);
-}
 
-/* ---- The live site: one page per address, with its fonts, photos and song as separate files ---- */
+/* ---- The live site: one page per address, with its letters and pictures as separate files ---- */
 
 const live = (...rest) => path.join(process.env.LIVE_OUT ? path.resolve(process.env.LIVE_OUT) : p('dist', 'live'), ...rest);
 const put = (file, data) => { fs.mkdirSync(path.dirname(live(file)), { recursive: true }); fs.writeFileSync(live(file), data); };
@@ -189,38 +160,54 @@ function facts(name) {
   ];
 }
 
-const version = createHash('sha256').update(css + liveJs).digest('hex').slice(0, 10);
-function livePage(name) {
-  const { title, description, address, share, form } = PAGES[name];
-  let html = page([name], name, LOGIN);
+const THEME = { white: '#ffffff', gray: '#f1f2f4', black: '#000000' };      // the grounds in src/site.css
+const NOTHING = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+// Pictures that fill a screen come in two cuts: wide ones are in site.css, and these take their place on smaller screens.
+// Each screen loads only its own. [the marker, from which width the wide one shows, the marker of the wide one]
+const CUTS = [['__IMG_HERO_PHONE__', '47.5625rem', '__IMG_HERO_WIDE__'], ['__IMG_STAGE__', '68.8125rem', '__IMG_STAGE_WIDE__']];
 
-  // The other pages' buttons go.
-  html = swap(html, /\s*<a [^>]*data-for="[^"]*" hidden>[^<]*<\/a>/g, '', true);
-  // The footer stays while the pages around it are swapped, so its links are always whole addresses.
-  html = html.replace(/<footer[\s\S]*<\/footer>/, (foot) => foot.replace(/(<a\s[^>]*?)href="#([^"]*)"/g, (whole, start, id) => `${start}href="${PAGES[homeOf[id]].address}"`));
+function livePage(name) {
+  const { id, title, description, address, share, form, button, service } = PAGES[name];
+  const ground = parts[name].match(/data-ground="(\w+)"/)[1];
+  let html = skeleton;
+  html = swap(html, '__TITLE__', title);
+  html = swap(html, '__DESCRIPTION__', description);
+  html = swap(html, '__THEME__', THEME[ground], true);
+  html = swap(html, '__GROUND__', ground);
+  html = swap(html, '__MAIN__', id);
+  html = swap(html, '__LONG__', button.long ? ' is-long' : '');
+  html = swap(html, '<!--__LOGO_SYMBOL__-->', symbol);
+  html = swap(html, '<!--__BUTTON__-->', `<a class="btn" href="#${button.to}"${name === 'home' ? ' data-begin' : ''}${button.wants ? ` data-wants="${button.wants}"` : ''}>${button.text}</a>`);
+  html = swap(html, '<!--__PAGE__-->', parts[name]);
+  // The link to the page on screen is marked, and so is the one to /services on the pages under it.
+  html = html.replaceAll(`data-opens="${name}"`, `data-opens="${name}" aria-current="page"`);
+  if (service && name !== HUB.id) html = html.replaceAll(`data-opens="${HUB.id}"`, `data-opens="${HUB.id}" aria-current="true"`);
+  html = html.replace(/ data-(opens|title)="[^"]*"/g, '');
+
   // Links to a place on another page get that page's address.
-  html = html.replace(/(<a\s[^>]*?)href="#([^"]*)"/g, (whole, start, id) => {
-    if (id === 'top') return name === 'home' ? whole : `${start}href="${PAGES.home.address}"`;
-    const other = homeOf[id];
-    if (!other) throw new Error(`link to nowhere: #${id}`);
+  html = html.replace(/(<a\s[^>]*?)href="#([^"]*)"/g, (whole, start, to) => {
+    if (to === 'top') return name === 'home' ? whole : `${start}href="${PAGES.home.address}"`;
+    const other = homeOf[to];
+    if (!other) throw new Error(`link to nowhere: #${to}`);
     if (other === name) return whole;
-    return `${start}href="${PAGES[other].address}${id === PAGES[other].id ? '' : '#' + id}"`;
+    return `${start}href="${PAGES[other].address}${to === PAGES[other].id ? '' : '#' + to}"`;
   });
 
   // Connect the form: where its answers go, and a box only robots fill in.
   if (form) {
-    html = swap(html, `<form id="${form[0]}" method="post"`, `<form id="${form[0]}" method="post" data-endpoint="${form[1]}"`);
-    html = swap(html, /\s*<p class="form-note"[^>]*data-form-note>[^<]*<\/p>/, '\n<noscript><p class="form-note">This form needs JavaScript. Turn it on in your browser to apply.</p></noscript>');
+    html = swap(html, '<!--__NO_SCRIPT__-->', '<noscript><p class="note">This form needs JavaScript. Turn it on in your browser to apply.</p></noscript>');
+    html = swap(html, / id="([^"]+)" method="post"/, (whole, at) => { if (at !== form[0]) throw new Error(`another form: ${at}`); return `${whole} data-endpoint="${form[1]}"`; });
     html = swap(html, '</form>', '<div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" name="_trap" tabindex="-1" autocomplete="off"></label></div>\n</form>');
   }
 
-  for (const [marker, file] of Object.entries(IMAGES)) if (html.includes(marker)) html = swap(html, marker, asset(file), true);
-  html = swap(html, /\n?<script type="text\/plain" id="site-music-data"[^>]*>__MUSIC__<\/script>/, '');
-  if (fs.existsSync(p(SONG_LIVE))) html = swap(html, '<audio id="site-music"', `<audio id="site-music" data-src="${asset(SONG_LIVE, 'house-02.mp3')}"`);
-  // The first photo of a page loads right away; the ones further down wait until they are nearly in view.
-  if (name === 'show') html = swap(html, 'class="stage-img"', 'class="stage-img" fetchpriority="high"');
-  let photos = name === 'home' ? 1 : 0;
-  html = html.replace(/<img (?=[^>]*decoding="async"|[^>]*class="slide-logo)/g, (tag) => (photos++ ? '<img loading="lazy" ' : tag));
+  // What the first screen shows is asked for right away; the big pictures in two cuts, only the one that fits.
+  const first = [];
+  for (const [small, from, wide] of CUTS) {
+    const at = html.match(new RegExp(`<img [^>]*src="${small}"[^>]*>`));
+    if (!at) continue;
+    html = swap(html, at[0], `<picture><source media="(min-width: ${from})" srcset="${NOTHING}">${at[0]}</picture>`);
+    if (at[0].includes('fetchpriority="high"')) first.push(`<link rel="preload" href="${asset(IMAGES[wide])}" as="image" type="image/webp" media="(min-width: ${from})" fetchpriority="high">`);
+  }
 
   const head = address ? [
     `<link rel="canonical" href="${SITE}${address}">`,
@@ -239,20 +226,22 @@ function livePage(name) {
     '<link rel="icon" href="/favicon.ico" sizes="32x32">',
     '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
-    ...FONTS.filter((font) => font[4]).map((font) => `<link rel="preload" href="${asset(font[3])}" as="font" type="font/woff2" crossorigin>`));
+    `<link rel="preload" href="${asset(FONT[3])}" as="font" type="font/woff2" crossorigin>`,
+    ...first);
   // Shows Google that the site is his (Search Console, kyriacousb@gmail.com). Taking it away ends that.
   if (name === 'home') head.push('<meta name="google-site-verification" content="IIwPvcrwJQXvNTtVBhbIRcFP603j1wFxbTkdt1WYcjM">');
   const said = facts(name);
   if (said.length) head.push(`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': said }).replace(/</g, '\\u003c')}</script>`);
+  // Where a browser knows how, the next page is fetched as soon as the pointer or a finger is on its link.
+  head.push('<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/portal"}},{"not":{"href_matches":"/api/*"}}]},"eagerness":"moderate"}]}</script>');
   html = swap(html, '<!--__HEAD__-->', head.join('\n'));
 
   // Notes for whoever edits the source stay in the source.
   html = html.replace(/<!--[\s\S]*?-->/g, '').replace(/[ \t]*\n\s*/g, '\n').trim() + '\n';
   html = swap(html, '/*__CSS__*/', css);
-  html = swap(html, '/*__FONTS__*/', FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''));
-  html = swap(html, '/*__JS__*/', liveJs);
-  // Going from page to page swaps them in place (src/app.js), as long as both come from the same build.
-  html = swap(html, '<html lang="en">', `<html lang="en" data-build="${version}" data-pages="${Object.values(PAGES).map((page) => page.address).filter(Boolean).join(' ')}">`);
+  html = swap(html, '/*__FONTS__*/', face(FONT, asset(FONT[3]), FONT[5]));
+  html = swap(html, '/*__JS__*/', js);
+  for (const [marker, file] of Object.entries(IMAGES)) if (html.includes(marker)) html = swap(html, marker, asset(file), true);
   return finish(html);
 }
 
@@ -260,7 +249,11 @@ function livePage(name) {
 
 const PORTAL_IMAGES = { __IMG_PORTAL_STAVROS__: 'assets/portal-stavros.jpg', __IMG_PORTAL_GEORGIA__: 'assets/portal-georgia.jpg' };
 let portalSheet = null;
-const portalCss = () => (portalSheet ||= styles('portal/portal.css', 'portal.css'));
+function portalCss() {                 // src/portal/portal.css is written with Tailwind
+  if (portalSheet) return portalSheet;
+  execFileSync(p('node_modules', '.bin', 'tailwindcss'), ['-i', p('src', 'portal', 'portal.css'), '-o', p('build', 'portal.css'), '--minify'], { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
+  return (portalSheet = read('build', 'portal.css').trim());
+}
 async function portalScript(entry, address) {
   const { outputFiles } = await esbuild.build({ entryPoints: [p('src', 'portal', entry)], bundle: true, write: false, minify: true, format: 'iife', target: 'es2020', jsx: 'automatic', jsxImportSource: 'preact', legalComments: 'none' });
   let code = outputFiles[0].text.trim();
@@ -280,7 +273,7 @@ function portalPage({ head, sheet, fonts, script }) {
 async function portalPreview() {
   const inside = (file) => `data:image/jpeg;base64,${b64(file)}`;
   return portalPage({
-    head: '', sheet: portalCss(), fonts: FONTS.map((font) => face(font, `data:font/woff2;base64,${b64(font[3])}`, 'block')).join('\n'),
+    head: '', sheet: portalCss(), fonts: PORTAL_FONTS.map((font) => face(font, `data:font/woff2;base64,${b64(font[3])}`, 'block')).join('\n'),
     script: `<script>${await portalScript('preview.jsx', inside)}</script>`,
   });
 }
@@ -291,8 +284,8 @@ async function portalLive() {
   put(address, code);
   const html = portalPage({
     head: ['<link rel="icon" href="/favicon.ico" sizes="32x32">', '<link rel="icon" href="/favicon.svg" type="image/svg+xml">', '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
-      ...FONTS.filter((font) => font[4]).map((font) => `<link rel="preload" href="${asset(font[3])}" as="font" type="font/woff2" crossorigin>`), ''].join('\n'),
-    sheet: portalCss(), fonts: FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''),
+      ...PORTAL_FONTS.filter((font) => font[4]).map((font) => `<link rel="preload" href="${asset(font[3])}" as="font" type="font/woff2" crossorigin>`), ''].join('\n'),
+    sheet: portalCss(), fonts: PORTAL_FONTS.map((font) => face(font, asset(font[3]), font[5])).join(''),
     script: `<script src="${address}"></script>`,
   });
   put('portal.html', html);
@@ -319,17 +312,10 @@ async function portalLive() {
 
 const kb = (n) => (n / 1024).toFixed(0) + ' KB';
 if (!process.env.LIVE_OUT) {
-  for (const [file, opens] of [['rtul-brands-website.html', 'home'], ['about-page.html', 'about'], ['pitch-your-brand-page.html', 'show']]) {
-    const html = preview(opens);
-    fs.mkdirSync(p('dist'), { recursive: true });
-    fs.writeFileSync(p('dist', file), html);
-    console.log(`dist/${file}  ${kb(html.length)}`);
-  }
-  if (fs.existsSync(p('src', 'portal'))) {
-    const portal = await portalPreview();
-    fs.writeFileSync(p('dist', 'client-portal-preview.html'), portal);
-    console.log(`dist/client-portal-preview.html  ${kb(portal.length)}`);
-  }
+  const portal = await portalPreview();
+  fs.mkdirSync(p('dist'), { recursive: true });
+  fs.writeFileSync(p('dist', 'client-portal-preview.html'), portal);
+  console.log(`dist/client-portal-preview.html  ${kb(portal.length)}`);
 }
 
 fs.rmSync(live(), { recursive: true, force: true });
@@ -341,4 +327,4 @@ for (const name of Object.keys(PAGES)) {
   console.log(`${path.relative(root, live(PAGES[name].output))}  ${kb(html.length)}`);
 }
 if (PORTAL === 'live') { const sizes = await portalLive(); console.log(`${path.relative(root, live('portal.html'))}  ${kb(sizes.page)}, its script ${kb(sizes.script)}, its server ${kb(sizes.server)}`); }
-console.log(`(css ${kb(css.length)}, script ${kb(liveJs.length)}, song: ${fs.existsSync(p(SONG_LIVE)) ? 'yes' : 'not yet'})`);
+console.log(`(css ${kb(css.length)}, script ${kb(js.length)})`);

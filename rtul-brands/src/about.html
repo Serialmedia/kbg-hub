@@ -1,189 +1,93 @@
-<!-- The About page: rtulbrands.com/about. Laid out like the About page he pointed to: a split welcome, pictures and text side
-     by side in turn, and a centred team. The look and the words are this site's own: each picture sits
-     behind fogged glass that the page, or your finger, wipes clear (src/glass.js). -->
-<main id="about" data-page="about" data-title="About RTUL BRANDS | Beauty, Health &amp; Wellness Advisory Firm" aria-labelledby="about-title" tabindex="-1" hidden>
+<!-- The About page: rtulbrands.com/about -->
+<main id="about" data-page="about" data-title="About RTUL BRANDS | Beauty, Health &amp; Wellness Advisory Firm" aria-labelledby="about-title" tabindex="-1">
 
   <!-- 1. Welcome -->
-  <section class="about-hero" aria-labelledby="about-title">
-    <div class="wrap duo duo--hero">
-      <div class="duo-text">
-        <h1 class="about-title" id="about-title">Welcome to <span class="keep">RTUL BRANDS</span></h1>
+  <section class="top about-top g-white" data-ground="white" aria-labelledby="about-title">
+    <div class="in">
+      <div>
+        <h1 id="about-title" style="--w: 7.5"><span class="l">Welcome to </span><span class="l nowrap">RTUL BRANDS</span></h1>
         <p class="lead">We’re an operator-led advisory firm building and acquiring beauty, health, and wellness businesses. We help founders develop their brand, reach the right customers, and grow memberships and subscriptions. We have a family of brands of our own, too.</p>
       </div>
-      <div class="patch" data-glass="hallway" data-photo>
-        <div class="patch-in"><img src="__IMG_ABOUT_HALL__" width="900" height="900" alt="A plant-lined hallway at Omorfia." decoding="async"></div>
-      </div>
+      <img src="__IMG_HALL__" width="900" height="900" alt="A plant-lined hallway at Omorfia." fetchpriority="high" decoding="async">
     </div>
   </section>
 
-  <!-- 2. What we do: picture, then text -->
-  <section class="duo-row" aria-labelledby="about-do-title">
-    <div class="wrap duo">
-      <div class="patch" data-glass="salon" data-photo>
-        <div class="patch-in"><img src="__IMG_ABOUT_SALON__" width="1216" height="811" alt="The salon floor at Omorfia, under old wooden beams." decoding="async"></div>
-      </div>
-      <div class="duo-text">
-        <h2 class="duo-label" id="about-do-title">What we do</h2>
-        <div class="talk" role="group" aria-roledescription="carousel" aria-labelledby="about-do-title" data-reel>
-          <div class="reel-track" tabindex="0" role="group" aria-label="What we do. Swipe, or use the arrow keys." data-reel-track>
-            <article class="slide is-current" aria-roledescription="slide" aria-label="1 of 4">
-              <h3>Marketing &amp; Incubation</h3>
-              <p>Develop your brand and reach the right customers.</p>
-            </article>
-            <article class="slide" aria-roledescription="slide" aria-label="2 of 4">
-              <h3>Capital &amp; Buyouts</h3>
-              <p>Apply for consideration for growth investment.</p>
-            </article>
-            <article class="slide" aria-roledescription="slide" aria-label="3 of 4">
-              <h3>Consulting &amp; Sales Training</h3>
-              <p>Get guidance on memberships, subscriptions, and scaling.</p>
-            </article>
-            <article class="slide" aria-roledescription="slide" aria-label="4 of 4">
-              <h3>Strategic Partnership</h3>
-              <p>Work with us on the future of your brand.</p>
-            </article>
-          </div>
-          <div class="talk-bar">
-            <span class="dots" aria-hidden="true"><span class="is-on"></span><span></span><span></span><span></span></span>
-            <p class="sr-only" aria-live="polite">Service <span data-reel-now>1</span> of 4</p>
-            <div class="reel-nav">
-              <button class="reel-btn" type="button" data-reel-prev aria-label="Previous service" disabled>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-              </button>
-              <button class="reel-btn" type="button" data-reel-next aria-label="Next service">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+  <!-- 2. What we do -->
+  <section class="g-black block" data-ground="black" aria-labelledby="about-do-title">
+    <div class="in">
+      <h2 id="about-do-title">What we do</h2>
+      <ul class="ways" role="list">
+        <li><div class="way"><h3>Marketing &amp; Incubation</h3><span>Develop your brand and reach the right customers.</span></div></li>
+        <li><div class="way"><h3>Capital &amp; Buyouts</h3><span>Apply for consideration for growth investment.</span></div></li>
+        <li><div class="way"><h3>Consulting &amp; Sales Training</h3><span>Get guidance on memberships, subscriptions, and scaling.</span></div></li>
+        <li><div class="way"><h3>Strategic Partnership</h3><span>Work with us on the future of your brand.</span></div></li>
+      </ul>
+      <img class="floor" src="__IMG_SALON__" width="1216" height="811" alt="The salon floor at Omorfia, under old wooden beams." loading="lazy" decoding="async">
     </div>
   </section>
 
-  <!-- 3. Our brands: text, then picture. The picture changes with the brand. -->
-  <section class="duo-row" aria-labelledby="about-brands-title">
-    <div class="wrap duo duo--flip">
-      <div class="patch" data-glass="our-brands" data-photo>
-        <div class="patch-in" id="brand-photos">
-          <img class="is-current" src="__IMG_ABOUT_OMORFIA__" width="760" height="800" alt="The Omorfia building, with its sign on the lawn." decoding="async">
-          <img src="__IMG_ABOUT_SKINCARE__" width="720" height="758" alt="A Kyriacou skincare set: a patterned box and three bottles." decoding="async">
-          <img src="__IMG_ABOUT_OMO__" width="760" height="800" alt="A softly lit treatment room with a prepared bed and a sink." decoding="async">
-        </div>
-      </div>
-      <div class="duo-text">
-        <h2 class="duo-label" id="about-brands-title">Our brands</h2>
-        <div class="talk" role="group" aria-roledescription="carousel" aria-labelledby="about-brands-title" data-reel data-reel-photos="brand-photos">
-          <div class="reel-track" tabindex="0" role="group" aria-label="Our brands. Swipe, or use the arrow keys." data-reel-track>
-            <article class="slide is-current" aria-roledescription="slide" aria-label="1 of 3">
-              <h3>Omorfia Day Spas</h3>
-              <p>Day spas and wellness, starting in Poughkeepsie, New York.</p>
-            </article>
-            <article class="slide" aria-roledescription="slide" aria-label="2 of 3">
-              <h3>Kyriacou Beauty</h3>
-              <p>Skincare, sold as complete rituals.</p>
-            </article>
-            <article class="slide" aria-roledescription="slide" aria-label="3 of 3">
-              <h3>OMO Med Spas</h3>
-              <p>Our med spa brand.</p>
-            </article>
-          </div>
-          <div class="talk-bar">
-            <span class="dots" aria-hidden="true"><span class="is-on"></span><span></span><span></span></span>
-            <p class="sr-only" aria-live="polite">Brand <span data-reel-now>1</span> of 3</p>
-            <div class="reel-nav">
-              <button class="reel-btn" type="button" data-reel-prev aria-label="Previous brand" disabled>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-              </button>
-              <button class="reel-btn" type="button" data-reel-next aria-label="Next brand">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. Two ways to work with us: picture, then text -->
-  <section class="duo-row" aria-labelledby="about-ways-title">
-    <div class="wrap duo">
-      <div class="patch" data-glass="founder" data-photo>
-        <div class="patch-in"><img class="at-founder" src="__IMG_STAGE__" width="1620" height="910" alt="A founder stands in a spotlight on stage, facing a full audience." decoding="async"></div>
-      </div>
-      <div class="duo-text">
-        <h2 class="duo-label" id="about-ways-title">Work with us</h2>
-        <div class="talk" role="group" aria-roledescription="carousel" aria-labelledby="about-ways-title" data-reel>
-          <div class="reel-track" tabindex="0" role="group" aria-label="Work with us. Swipe, or use the arrow keys." data-reel-track>
-            <article class="slide is-current" aria-roledescription="slide" aria-label="1 of 2">
-              <h3>Pitch Your Brand</h3>
-              <p>Our YouTube show, where beauty and wellness founders pitch their brands on camera.</p>
-              <a class="btn btn--sm" href="#pitch-your-brand">See the show</a>
-            </article>
-            <article class="slide" aria-roledescription="slide" aria-label="2 of 2">
-              <h3>Partnerships</h3>
-              <p>Marketing, expertise, and support for your next chapter.</p>
-              <a class="btn btn--sm" href="#partnerships">See partnerships</a>
-            </article>
-          </div>
-          <div class="talk-bar">
-            <span class="dots" aria-hidden="true"><span class="is-on"></span><span></span></span>
-            <p class="sr-only" aria-live="polite">Option <span data-reel-now>1</span> of 2</p>
-            <div class="reel-nav">
-              <button class="reel-btn" type="button" data-reel-prev aria-label="Previous option" disabled>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-              </button>
-              <button class="reel-btn" type="button" data-reel-next aria-label="Next option">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. An invitation to the show -->
-  <section class="centred" aria-labelledby="about-show-title">
-    <div class="wrap">
-      <h2 class="h2" id="about-show-title">Got a brand to pitch?</h2>
-      <a class="btn" href="#show-apply">Apply to be on the show</a>
-    </div>
-  </section>
-
-  <!-- 6. The team. Add a person by copying a list item; the photo comes from tools/make_team_photos.py. -->
-  <section class="centred" aria-labelledby="team-title">
-    <div class="wrap anchor" id="team" tabindex="-1">
-      <h2 class="h2" id="team-title">Our team</h2>
-      <p class="lead">RTUL BRANDS is run by people who work in beauty and wellness every day.</p>
-      <ul role="list" class="people">
-        <li class="person">
-          <div class="patch" data-glass="stavros" data-photo>
-            <div class="patch-in"><img src="__IMG_TEAM_STAVROS__" width="960" height="1200" alt="Stavros" decoding="async"></div>
-          </div>
-          <p class="person-role">Founder</p>
-          <h3>Stavros</h3>
-        </li>
-        <li class="person">
-          <div class="patch" data-glass="georgia" data-photo>
-            <div class="patch-in"><img src="__IMG_TEAM_GEORGIA__" width="960" height="1200" alt="Georgia" decoding="async"></div>
-          </div>
-          <p class="person-role">Lead Salon Advisor</p>
-          <h3>Georgia</h3>
-        </li>
+  <!-- 3. Our brands -->
+  <section class="g-gray block" data-ground="gray" aria-labelledby="about-brands-title">
+    <div class="in">
+      <h2 id="about-brands-title">Our brands</h2>
+      <ul class="own" role="list">
+        <li><div class="ph"><img src="__IMG_OMORFIA__" width="760" height="800" alt="The Omorfia building, with its sign on the lawn." style="object-position: 50% 62%" loading="lazy" decoding="async"></div><div><h3>Omorfia Day Spas</h3><p>Day spas and wellness, starting in Poughkeepsie, New York.</p></div></li>
+        <li><div class="ph"><img src="__IMG_KYRIACOU__" width="720" height="800" alt="A Kyriacou skincare set: a patterned box and three bottles." style="object-position: 62% 50%" loading="lazy" decoding="async"></div><div><h3>Kyriacou Beauty</h3><p>Skincare, sold as complete rituals.</p></div></li>
+        <!-- Stock photo: FrontRowSociety_net Andreas Conrad on Unsplash (free licence). Swap for the real location when there is one. -->
+        <li><div class="ph"><img src="__IMG_OMO__" width="1200" height="800" alt="A softly lit treatment room with a prepared bed and a sink." style="object-position: 78% 50%" loading="lazy" decoding="async"></div><div><h3>OMO Med Spas</h3><p>Our med spa brand.</p></div></li>
       </ul>
     </div>
   </section>
 
-  <!-- 7. The last word -->
-  <section class="join" aria-labelledby="join-title">
-    <div class="zone" data-glass="join" data-sweep="all">
-      <div class="wrap">
-        <h2 class="display display--sm" id="join-title">
-          <span class="s"><span class="l">Become </span><span class="l">a partner.</span></span>
-        </h2>
+  <!-- 4. Two ways to work with us -->
+  <section class="g-white block" data-ground="white" aria-labelledby="about-ways-title">
+    <div class="in">
+      <h2 id="about-ways-title">Work with us</h2>
+      <div class="pair two-ways">
+        <div class="card dark">
+          <div><h3>Pitch Your Brand</h3><p>Our YouTube show, where beauty and wellness founders pitch their brands on camera.</p></div>
+          <a class="more" href="#pitch-your-brand">See the show</a>
+        </div>
+        <div class="card">
+          <div><h3>Partnerships</h3><p>Marketing, expertise, and support for your next chapter.</p></div>
+          <a class="more" href="#partnerships">See partnerships</a>
+        </div>
       </div>
     </div>
-    <a class="btn" href="#apply">Apply to pitch</a>
   </section>
 
+  <div class="g-black" data-ground="black">
+    <!-- 5. An invitation to the show -->
+    <section class="stage" aria-labelledby="about-show-title">
+      <img class="stage-pic" src="__IMG_STAGE__" width="1620" height="910" alt="A founder stands in a spotlight on stage, facing a full audience." loading="lazy" decoding="async">
+      <div class="in">
+        <h2 id="about-show-title"><span class="l">Got a brand </span><span class="l">to pitch?</span></h2>
+        <div class="row"><a class="btn btn-line" href="#show-apply">Apply to be on the show</a></div>
+      </div>
+    </section>
+
+    <!-- 6. The team. Add a person by copying a list item; tools/pictures/photos.py makes the photo. -->
+    <section class="sec" id="team" aria-labelledby="team-title" tabindex="-1">
+      <div class="in team">
+        <div>
+          <h2 id="team-title">Our team</h2>
+          <p class="under">RTUL BRANDS is run by people who work in beauty and wellness every day.</p>
+        </div>
+        <ul class="two" role="list">
+          <li><img src="__IMG_TEAM_STAVROS__" width="880" height="1100" alt="Stavros" loading="lazy" decoding="async"><p>Founder</p><h3>Stavros</h3></li>
+          <li><img src="__IMG_TEAM_GEORGIA__" width="880" height="1100" alt="Georgia" loading="lazy" decoding="async"><p>Lead Salon Advisor</p><h3>Georgia</h3></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7. The last word -->
+    <section aria-labelledby="join-title">
+      <div class="rest">
+        <div class="in">
+          <h2 id="join-title"><span class="l">Become </span><span class="l">a partner.</span></h2>
+          <div class="row"><a class="btn" href="#apply">Apply to pitch</a></div>
+        </div>
+      </div>
+    </section>
+  </div>
 </main>

@@ -1,6 +1,6 @@
 // The portal: who is signed in, which screen is showing, and the frame around it.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { wipeAway } from '../glass.js';
+import { wipeAway } from './glass.js';
 import { Icon, Link, Portal } from './ui.jsx';
 import { Account } from './account.jsx';
 import { Gate } from './gate.jsx';

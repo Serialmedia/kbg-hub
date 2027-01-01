@@ -1,6 +1,6 @@
 node_modules/
 dist/
-build/tailwind.css
+__pycache__/
 build/portal.css
 qa/live/*.png
 qa/portal/*.png

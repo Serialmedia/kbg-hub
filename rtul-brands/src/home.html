@@ -1,319 +1,223 @@
-<!-- The homepage. src/index.html holds the shared head, header, footer and script; the build puts this inside it. -->
+<!-- The homepage. src/index.html holds the shared head, bar, footer and script; the build puts this inside it. -->
 <main id="main" data-page="home" data-title="RTUL BRANDS | Salon, Spa &amp; Wellness Advisory Firm" aria-labelledby="hero-title" tabindex="-1">
 
-  <!-- 2 + 3. Hero and category strip.
-       The headline sits behind fogged glass, and behind it is a sauna (both drawn by the script). Wipe the glass with a finger or the
-       pointer. Without the script the band is simply clear and dark. -->
-  <section class="hero hero--sauna" aria-labelledby="hero-title">
-    <div class="wrap">
-      <p class="sc sc--line">Operator led Advisory Firm building &amp; acquiring Beauty, Health &amp; Wellness Businesses</p>
+  <!-- 1. The opening screen: white sky, and a lawn that falls to black, where the next part starts -->
+  <section class="hero home-hero g-white" data-ground="white" aria-labelledby="hero-title">
+    <div class="in">
+      <h1 id="hero-title"><span class="l">Build your </span><span class="l">brand. </span><span class="l">Grow with </span><span class="l">purpose.</span></h1>
+      <p class="lead">We help wellness, fitness, and beauty brands grow memberships and subscriptions.</p>
+      <div class="row"><a class="btn" href="#apply" data-begin>Apply to pitch</a><a class="btn btn-line" href="#start">Services</a></div>
     </div>
+    <div class="hero-pic"><img src="__IMG_HERO_PHONE__" width="800" height="1198" alt="The Omorfia building, with its sign on the lawn." fetchpriority="high" decoding="async"></div>
+    <div class="cap"><p class="in">Omorfia Day Spas</p></div>
+  </section>
 
-    <div class="zone zone--sauna" data-glass="hero" data-sauna="room">
-      <div class="wrap">
-        <h1 class="display" id="hero-title">
-          <span class="s"><span class="l">Build your </span><span class="l">brand.</span></span>
-          <span class="s"><em><span class="l">Grow with </span><span class="l">purpose.</span></em></span>
-        </h1>
+  <div class="g-black ends" data-ground="black" data-early>
+
+    <!-- 2. The name, and what the firm is -->
+    <section class="name" aria-label="Wellness, fitness, beauty">
+      <div class="in"><ul class="kinds" role="list"><li>Wellness</li><li>Fitness</li><li>Beauty</li></ul></div>
+      <div class="metal only-wide" data-metal aria-hidden="true"><img src="__IMG_NAME_WIDE_DIM__" width="2200" height="836" alt="" loading="lazy" decoding="async"><img class="lit" src="__IMG_NAME_WIDE_LIT__" width="2200" height="836" alt="" loading="lazy" decoding="async"></div>
+      <div class="metal only-tall" data-metal aria-hidden="true"><img src="__IMG_NAME_PHONE_DIM__" width="900" height="1000" alt="" loading="lazy" decoding="async"><img class="lit" src="__IMG_NAME_PHONE_LIT__" width="900" height="1000" alt="" loading="lazy" decoding="async"></div>
+    </section>
+    <section class="sec says" aria-label="What we are">
+      <div class="in"><p class="say" data-say>Operator led Advisory Firm building &amp; acquiring Beauty, Health &amp; Wellness Businesses</p></div>
+    </section>
+
+    <!-- 3. What owners come for. Each one has a page of its own; both the list and the pages come from src/services.mjs. -->
+    <section class="sec" id="start" aria-labelledby="offers-title" tabindex="-1">
+      <div class="in">
+        <h2 id="offers-title">Pick where to start.</h2>
+        <p class="under">Coaching, marketing, and content for salons, spas, and studios.</p>
+        <!--__SERVICES__-->
       </div>
-      <span class="s sauna-floor" aria-hidden="true"></span>
-    </div>
+    </section>
 
-    <div class="wrap">
-      <div class="hero-foot">
-        <p class="lead">We help wellness, fitness, and beauty brands grow memberships and subscriptions.</p>
-        <div class="cta-row">
-          <a class="btn" href="#apply">Apply to pitch</a>
-          <button class="hint" type="button" data-clear="hero">
-            <svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10c5-4 11-5 17-3"/><path d="M12 27c-3-3-5-6-6-8-.8-1.6 1-2.8 2.2-1.6L11 20V9.5a1.8 1.8 0 0 1 3.6 0V15l5.2 1c1.6.3 2.6 1.6 2.4 3.2L21.4 27"/></svg>
-            <span class="hint-text">Wipe the glass</span>
-          </button>
-        </div>
-      </div>
+    <!-- 4. Something an owner can use today, from the salon coaching page -->
+    <!--__NUMBERS__-->
 
-      <div class="strip">
-        <ul role="list" class="cats">
-          <li>Wellness</li>
-          <li>Fitness</li>
-          <li>Beauty</li>
+    <!-- 5. Partnerships -->
+    <section class="sec" id="partnerships" aria-labelledby="partnerships-title" tabindex="-1">
+      <div class="in">
+        <h2 id="partnerships-title">A partner in your growth.</h2>
+        <p class="under">Marketing, expertise, and support for your next chapter.</p>
+        <ul class="ways" role="list">
+          <li><a class="way" href="#apply" data-begin data-wants="Marketing"><b>Marketing &amp; Incubation</b> <span>Develop your brand and reach the right customers.</span></a></li>
+          <li><a class="way" href="#apply" data-begin data-wants="Capital"><b>Capital &amp; Buyouts</b> <span>Apply for consideration for growth investment.</span></a></li>
+          <li><a class="way" href="#apply" data-begin data-wants="Consulting"><b>Consulting &amp; Sales Training</b> <span>Get guidance on memberships, subscriptions, and scaling.</span></a></li>
+          <li><a class="way" href="#apply" data-begin data-wants="Strategic partnership"><b>Strategic Partnership</b> <span>Work with us on the future of your brand.</span></a></li>
         </ul>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 4. Partnerships: four patches of glass that wipe clear as you reach them -->
-  <section class="section" aria-labelledby="partnerships-title">
-    <div class="wrap anchor" id="partnerships" tabindex="-1">
-      <p class="sc">Partnerships</p>
-      <div class="head">
-        <h2 class="h2" id="partnerships-title">A partner in your growth.</h2>
-        <p class="lead">Marketing, expertise, and support for your next chapter.</p>
+    <!-- 6. Portfolio -->
+    <section class="sec" id="brands" aria-labelledby="brands-title" tabindex="-1">
+      <div class="in">
+        <h2 id="brands-title">The <span class="nowrap">RTUL BRANDS</span> family. <span class="l soft">We build brands of our own, too.</span></h2>
+        <ul class="ours" role="list">
+          <li><img class="w1" src="__IMG_OMORFIA_LOGO__" width="760" height="97" alt="Omorfia Day Spas" loading="lazy" decoding="async"><p>Day spas and wellness, starting in Poughkeepsie, New York.</p></li>
+          <li><img class="w2" src="__IMG_KYRIACOU_LOGO__" width="705" height="208" alt="Kyriacou Beauty" loading="lazy" decoding="async"><p>Skincare, sold as complete rituals.</p></li>
+          <li><img class="w3" src="__IMG_OMO_LOGO__" width="749" height="230" alt="OMO Med Spas" loading="lazy" decoding="async"><p>Our med spa brand.</p></li>
+        </ul>
       </div>
+    </section>
+  </div>
 
-      <ol role="list" class="panes">
-        <li class="pane" data-wipe>
-          <div class="pane-in">
-            <span class="pane-num" aria-hidden="true">01</span>
-            <h3>Marketing &amp; Incubation</h3>
-            <p>Develop your brand and reach the right customers.</p>
-          </div>
-        </li>
-        <li class="pane" data-wipe>
-          <div class="pane-in">
-            <span class="pane-num" aria-hidden="true">02</span>
-            <h3>Capital &amp; Buyouts</h3>
-            <p>Apply for consideration for growth investment.</p>
-          </div>
-        </li>
-        <li class="pane" data-wipe>
-          <div class="pane-in">
-            <span class="pane-num" aria-hidden="true">03</span>
-            <h3>Consulting &amp; Sales Training</h3>
-            <p>Get guidance on memberships, subscriptions, and scaling.</p>
-          </div>
-        </li>
-        <li class="pane" data-wipe>
-          <div class="pane-in">
-            <span class="pane-num" aria-hidden="true">04</span>
-            <h3>Strategic Partnership</h3>
-            <p>Work with us on the future of your brand.</p>
-          </div>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- What owners come for. Each one has a page of its own; both the list and the pages come from src/services.mjs. -->
-  <section class="section section--tight" aria-labelledby="offers-title">
-    <div class="wrap">
-      <p class="sc">Services</p>
-      <div class="head">
-        <h2 class="h2" id="offers-title">Pick where to start.</h2>
-        <p class="lead">Coaching, marketing, and content for salons, spas, and studios.</p>
-      </div>
-      <!--__SERVICES__-->
-    </div>
-  </section>
-
-  <!-- 5. Portfolio: a swipe portfolio, one brand per slide, starting with Omorfia.
-       Each slide is a location or hero photo with the brand's logo on it. -->
-  <section class="section" aria-labelledby="brands-title">
-    <div class="wrap anchor" id="brands" tabindex="-1">
-      <p class="sc">Our portfolio</p>
-      <div class="head">
-        <h2 class="h2" id="brands-title">The RTUL BRANDS family.</h2>
-      </div>
-
-      <div class="reel" role="group" aria-roledescription="carousel" aria-labelledby="brands-title" data-reel>
-        <div class="reel-view" data-wipe="plain">
-          <div class="reel-track" tabindex="0" role="group" aria-label="Brands. Swipe, or use the arrow keys." data-reel-track>
-
-            <article class="slide is-current" aria-roledescription="slide" aria-label="1 of 3">
-              <div class="slide-photo">
-                <img class="slide-img slide-img--omorfia" draggable="false" src="__IMG_OMORFIA_PHOTO__" width="1120" height="840" alt="The Omorfia building, with its sign on the lawn." decoding="async">
-                <img class="slide-logo slide-logo--omorfia" draggable="false" src="__IMG_OMORFIA_LOGO__" width="760" height="97" alt="Omorfia Day Spas logo">
-              </div>
-              <div class="slide-cap">
-                <h3>Omorfia Day Spas</h3>
-                <p class="sc">Day spas &amp; wellness</p>
-              </div>
-            </article>
-
-            <article class="slide" aria-roledescription="slide" aria-label="2 of 3">
-              <div class="slide-photo">
-                <img class="slide-img slide-img--kyriacou" draggable="false" src="__IMG_KYRIACOU_PHOTO__" width="720" height="800" alt="A Kyriacou skincare set: a patterned box and three bottles." decoding="async">
-                <img class="slide-logo slide-logo--kyriacou" draggable="false" src="__IMG_KYRIACOU_LOGO__" width="705" height="208" alt="Kyriacou Beauty logo">
-              </div>
-              <div class="slide-cap">
-                <h3>Kyriacou Beauty</h3>
-                <p class="sc">Beauty</p>
-              </div>
-            </article>
-
-            <article class="slide" aria-roledescription="slide" aria-label="3 of 3">
-              <!-- Stock photo: FrontRowSociety_net Andreas Conrad on Unsplash (free licence). Swap for the real location when there is one. -->
-              <div class="slide-photo">
-                <img class="slide-img slide-img--omo" draggable="false" src="__IMG_OMO_PHOTO__" width="1200" height="800" alt="A softly lit treatment room with a prepared bed, cabinets and a sink." decoding="async">
-                <img class="slide-logo slide-logo--omo" draggable="false" src="__IMG_OMO_LOGO__" width="749" height="230" alt="OMO Med Spas logo">
-              </div>
-              <div class="slide-cap">
-                <h3>OMO Med Spas</h3>
-                <p class="sc">Med spas</p>
-              </div>
-            </article>
-
-          </div>
+  <!-- 7. The team and the show. Each has a page of its own. -->
+  <div class="band g-gray" data-ground="gray">
+    <div class="in pair">
+      <section class="card" aria-labelledby="team-short">
+        <div>
+          <h2 id="team-short">Our team</h2>
+          <p class="big">RTUL BRANDS is run by people who work in beauty and wellness every day.</p>
         </div>
-
-        <div class="reel-bar">
-          <p class="sc reel-count" aria-live="polite"><span class="sr-only">Brand </span><span data-reel-now>1</span> / 3</p>
-          <div class="reel-nav">
-            <button class="reel-btn" type="button" data-reel-prev aria-label="Previous brand" disabled>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-            </button>
-            <button class="reel-btn" type="button" data-reel-next aria-label="Next brand">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
-          </div>
+        <div class="who">
+          <ul class="faces" role="list">
+            <li><img src="__IMG_FACE_STAVROS__" width="240" height="240" alt="" loading="lazy" decoding="async"><span><b>Stavros</b> Founder</span></li>
+            <li><img src="__IMG_FACE_GEORGIA__" width="240" height="240" alt="" loading="lazy" decoding="async"><span><b>Georgia</b> Lead Salon Advisor</span></li>
+          </ul>
+          <a class="more" href="#about">About us</a>
         </div>
+      </section>
+      <section class="card dark" aria-labelledby="show-short">
+        <div>
+          <h2 id="show-short">Pitch Your Brand</h2>
+          <p>Our YouTube show, where beauty and wellness founders pitch their brands on camera.</p>
+          <p>The Season&nbsp;1 winner gets a $50K investment in their business. Subject to due diligence once the show is over.</p>
+        </div>
+        <a class="more" href="#show-apply">Apply to be on the show</a>
+      </section>
+    </div>
+  </div>
+
+  <!-- 8. The application: one question at a time. site.js steps through it, checks it and sends it. Without the script it stays folded away. -->
+  <section class="g-black" id="apply" data-ground="black" aria-labelledby="apply-title" tabindex="-1">
+    <div class="rest" data-rest>
+      <div class="in">
+        <h2 id="apply-title"><span class="l">Your brand. </span><span class="l">What’s next?</span></h2>
+        <p>Tell us about your brand and where you want to take it.</p>
+        <div class="row" data-start><a class="btn" href="#apply" data-begin>Apply to pitch</a></div>
+        <!--__NO_SCRIPT__-->
       </div>
     </div>
-  </section>
 
-  <!-- About, in short. The rest is on its own page. -->
-  <section class="section section--tight" aria-labelledby="about-short-title">
-    <div class="wrap">
-      <p class="sc">About</p>
-      <div class="head">
-        <h2 class="h2" id="about-short-title">We build brands of our own, too.</h2>
-        <div class="head-side">
-          <p class="lead">Meet RTUL BRANDS and the people you’ll work with.</p>
-          <a class="btn btn--sm" href="#about">About us</a>
-        </div>
-      </div>
-    </div>
-  </section>
+    <form class="flow" id="application-form" method="post" aria-labelledby="apply-title" hidden>
+      <div class="in">
+        <div data-questions>
+          <div class="trail"><button class="back" type="button" data-back><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span data-count aria-hidden="true">1 / 5</span><span class="sr" id="question-count" data-count-said>Question 1 of 5</span></div>
 
-  <!-- 6. Apply -->
-  <section class="apply" aria-labelledby="apply-title">
-    <div id="apply" tabindex="-1">
-      <div class="zone" data-glass="apply" data-sauna="wall">
-        <div class="wrap">
-          <h2 class="display display--sm" id="apply-title">
-            <span class="s"><span class="l">Your brand.</span></span>
-            <span class="s"><em><span class="l">What’s next?</span></em></span>
-          </h2>
-        </div>
-      </div>
-
-      <div class="wrap apply-body">
-        <p class="lead">Tell us about your brand and where you want to take it.</p>
-
-        <!-- Checked in the page. The live build gives this form the address that files its answers; without one it is a preview. -->
-        <form id="application-form" method="post" aria-labelledby="apply-title">
-          <p class="form-note">Every field is required.</p>
-
-          <div class="summary" id="form-errors" role="group" aria-labelledby="form-errors-title" tabindex="-1" hidden>
-            <p class="summary-title" id="form-errors-title"></p>
-            <ul role="list" class="summary-list" id="form-errors-list"></ul>
-          </div>
-
-          <div class="fields">
-            <div class="field" data-field="founderName">
-              <label class="field-label" for="founder-name">Founder name</label>
-              <input class="control" id="founder-name" name="founderName" type="text" autocomplete="name" maxlength="100" required aria-describedby="founderName-error">
-              <p class="field-error" id="founderName-error" hidden></p>
-            </div>
-
-            <div class="field" data-field="email">
-              <label class="field-label" for="email">Email</label>
-              <input class="control" id="email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="254" required aria-describedby="email-error">
-              <p class="field-error" id="email-error" hidden></p>
-            </div>
-
-            <div class="field" data-field="brandName">
-              <label class="field-label" for="brand-name">Brand name</label>
-              <input class="control" id="brand-name" name="brandName" type="text" autocomplete="organization" maxlength="100" required aria-describedby="brandName-error">
-              <p class="field-error" id="brandName-error" hidden></p>
-            </div>
-
-            <div class="field" data-field="link">
-              <div class="field-label">
-                <label for="link">Website or Instagram</label>
-                <span class="field-hint" id="link-hint">Link or @handle</span>
+          <div class="step" data-step data-auto>
+            <h2 id="q-category" tabindex="-1" aria-describedby="question-count">Category</h2>
+            <div data-field="category">
+              <div class="tiles" id="category-group" role="radiogroup" aria-labelledby="q-category" aria-required="true" aria-describedby="category-error">
+                <label class="pick tile"><input id="category-wellness" type="radio" name="category" value="Wellness"><span class="face"><img src="__IMG_OBJECT_TOWELS__" width="720" height="720" alt="" loading="lazy" decoding="async">Wellness</span></label>
+                <label class="pick tile"><input type="radio" name="category" value="Fitness"><span class="face"><img src="__IMG_OBJECT_KETTLEBELL__" width="720" height="720" alt="" loading="lazy" decoding="async">Fitness</span></label>
+                <label class="pick tile"><input type="radio" name="category" value="Beauty"><span class="face"><img src="__IMG_OBJECT_LIPSTICK__" width="720" height="720" alt="" loading="lazy" decoding="async">Beauty</span></label>
+                <label class="pick tile"><input type="radio" name="category" value="Other"><span class="face"><span class="plus"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3v18M3 12h18"/></svg></span>Other</span></label>
               </div>
-              <input class="control" id="link" name="link" type="text" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200" required aria-describedby="link-hint link-error">
-              <p class="field-error" id="link-error" hidden></p>
+              <p class="error" id="category-error" hidden></p>
             </div>
+            <div class="act hug" data-next-row><button class="btn" type="button" data-next>Next</button></div>
+          </div>
 
-            <div class="field field--wide" data-field="category">
-              <fieldset id="category-group" role="radiogroup" aria-labelledby="category-legend" aria-required="true" aria-describedby="category-error">
-                <legend id="category-legend"><span class="field-label">Category</span></legend>
-                <div class="chips">
-                  <label class="chip-wrap"><input class="chip-input" id="category-wellness" type="radio" name="category" value="Wellness" required><span class="chip"><span class="chip-mark" aria-hidden="true"></span>Wellness</span></label>
-                  <label class="chip-wrap"><input class="chip-input" type="radio" name="category" value="Fitness"><span class="chip"><span class="chip-mark" aria-hidden="true"></span>Fitness</span></label>
-                  <label class="chip-wrap"><input class="chip-input" type="radio" name="category" value="Beauty"><span class="chip"><span class="chip-mark" aria-hidden="true"></span>Beauty</span></label>
-                  <label class="chip-wrap"><input class="chip-input" type="radio" name="category" value="Other"><span class="chip"><span class="chip-mark" aria-hidden="true"></span>Other</span></label>
+          <div class="step" data-step hidden>
+            <h2 id="q-looking" tabindex="-1" aria-describedby="question-count">What are you looking for?</h2>
+            <p class="tip" id="looking-hint">Select all that apply</p>
+            <div data-field="lookingFor">
+              <div class="boxes" role="group" aria-labelledby="q-looking" aria-describedby="looking-hint lookingFor-error">
+                <label class="pick box"><input id="looking-capital" type="checkbox" name="lookingFor" value="Capital"><span class="face">Capital<i aria-hidden="true">__TICK__</i></span></label>
+                <label class="pick box"><input type="checkbox" name="lookingFor" value="Consulting"><span class="face">Consulting<i aria-hidden="true">__TICK__</i></span></label>
+                <label class="pick box"><input type="checkbox" name="lookingFor" value="Strategic partnership"><span class="face">Strategic partnership<i aria-hidden="true">__TICK__</i></span></label>
+                <label class="pick box"><input type="checkbox" name="lookingFor" value="Coaching"><span class="face">Coaching<i aria-hidden="true">__TICK__</i></span></label>
+                <label class="pick box"><input type="checkbox" name="lookingFor" value="Marketing"><span class="face">Marketing<i aria-hidden="true">__TICK__</i></span></label>
+                <label class="pick box"><input type="checkbox" name="lookingFor" value="Content creation"><span class="face">Content creation<i aria-hidden="true">__TICK__</i></span></label>
+              </div>
+              <p class="error" id="lookingFor-error" hidden></p>
+            </div>
+            <div class="act hug" data-next-row><button class="btn" type="button" data-next>Next</button></div>
+          </div>
+
+          <div class="step" data-step data-auto hidden>
+            <h2 id="q-stage" tabindex="-1" aria-describedby="question-count">Current stage</h2>
+            <div data-field="stage">
+              <div class="stages" id="stage-group" role="radiogroup" aria-labelledby="q-stage" aria-required="true" aria-describedby="stage-error">
+                <label class="pick"><input id="stage-pre-launch" type="radio" name="stage" value="Pre-launch"><span class="face">Pre-launch__ON__</span></label>
+                <label class="pick"><input type="radio" name="stage" value="Newly launched"><span class="face">Newly launched__ON__</span></label>
+                <label class="pick"><input type="radio" name="stage" value="Growing"><span class="face">Growing__ON__</span></label>
+                <label class="pick"><input type="radio" name="stage" value="Established"><span class="face">Established__ON__</span></label>
+              </div>
+              <p class="error" id="stage-error" hidden></p>
+            </div>
+            <div class="act hug" data-next-row><button class="btn" type="button" data-next>Next</button></div>
+          </div>
+
+          <div class="step" data-step hidden>
+            <h2 id="q-revenue" tabindex="-1" aria-describedby="question-count">Monthly revenue</h2>
+            <div data-field="revenue">
+              <div class="chips" id="revenue-group" role="radiogroup" aria-labelledby="q-revenue" aria-required="true" aria-describedby="revenue-error">
+                <label class="pick chip"><input id="revenue-pre" type="radio" name="revenue" value="Pre-revenue"><span class="face">Pre-revenue</span></label>
+                <label class="pick chip"><input type="radio" name="revenue" value="Under $10K"><span class="face">Under $10K</span></label>
+                <label class="pick chip"><input type="radio" name="revenue" value="$10K to $24K"><span class="face">$10K to $24K</span></label>
+                <label class="pick chip"><input type="radio" name="revenue" value="$25K to $49K"><span class="face">$25K to $49K</span></label>
+                <label class="pick chip"><input type="radio" name="revenue" value="$50K to $99K"><span class="face">$50K to $99K</span></label>
+                <label class="pick chip"><input type="radio" name="revenue" value="$100K to $249K"><span class="face">$100K to $249K</span></label>
+                <label class="pick chip"><input type="radio" name="revenue" value="$250K or more"><span class="face">$250K or more</span></label>
+              </div>
+              <p class="error" id="revenue-error" hidden></p>
+            </div>
+            <div data-field="membershipShare">
+              <h3 class="sub" id="q-share">What percent of your monthly revenue is memberships or subscriptions?</h3>
+              <div class="chips" id="share-group" role="radiogroup" aria-labelledby="q-share" aria-required="true" aria-describedby="membershipShare-error">
+                <label class="pick chip"><input id="share-none" type="radio" name="membershipShare" value="None yet"><span class="face">None yet</span></label>
+                <label class="pick chip"><input type="radio" name="membershipShare" value="1% to 24%"><span class="face">1% to 24%</span></label>
+                <label class="pick chip"><input type="radio" name="membershipShare" value="25% to 49%"><span class="face">25% to 49%</span></label>
+                <label class="pick chip"><input type="radio" name="membershipShare" value="50% to 74%"><span class="face">50% to 74%</span></label>
+                <label class="pick chip"><input type="radio" name="membershipShare" value="75% to 100%"><span class="face">75% to 100%</span></label>
+              </div>
+              <p class="error" id="membershipShare-error" hidden></p>
+            </div>
+            <div class="act hug" data-next-row><button class="btn" type="button" data-next>Next</button></div>
+          </div>
+
+          <div class="step" data-step hidden>
+            <h2 id="q-brand" tabindex="-1" aria-describedby="question-count">Describe your brand</h2>
+            <p class="tip">Every field is required.</p>
+            <div class="fields">
+              <div class="field wide" data-field="description">
+                <label class="label" for="description">A few sentences, up to 600 characters.</label>
+                <div class="counted">
+                  <textarea class="control" id="description" name="description" rows="4" maxlength="600" required aria-describedby="description-error"></textarea>
+                  <span class="hint" id="description-count" aria-hidden="true"></span>
                 </div>
-                <p class="field-error" id="category-error" hidden></p>
-              </fieldset>
-            </div>
-
-            <div class="field" data-field="stage">
-              <label class="field-label" for="stage">Current stage</label>
-              <select class="control" id="stage" name="stage" required aria-describedby="stage-error">
-                <option value="" selected disabled>Choose a stage</option>
-                <option>Pre-launch</option>
-                <option>Newly launched</option>
-                <option>Growing</option>
-                <option>Established</option>
-              </select>
-              <p class="field-error" id="stage-error" hidden></p>
-            </div>
-
-            <div class="field" data-field="revenue">
-              <label class="field-label" for="revenue">Monthly revenue</label>
-              <select class="control" id="revenue" name="revenue" required aria-describedby="revenue-error">
-                <option value="" selected disabled>Choose a range</option>
-                <option>Pre-revenue</option>
-                <option>Under $10K</option>
-                <option>$10K to $24K</option>
-                <option>$25K to $49K</option>
-                <option>$50K to $99K</option>
-                <option>$100K to $249K</option>
-                <option>$250K or more</option>
-              </select>
-              <p class="field-error" id="revenue-error" hidden></p>
-            </div>
-
-            <div class="field field--wide" data-field="membershipShare">
-              <label class="field-label" for="membership-share">What percent of your monthly revenue is memberships or subscriptions?</label>
-              <select class="control" id="membership-share" name="membershipShare" required aria-describedby="membershipShare-error">
-                <option value="" selected disabled>Choose a range</option>
-                <option>None yet</option>
-                <option>1% to 24%</option>
-                <option>25% to 49%</option>
-                <option>50% to 74%</option>
-                <option>75% to 100%</option>
-              </select>
-              <p class="field-error" id="membershipShare-error" hidden></p>
-            </div>
-
-            <div class="field field--wide" data-field="lookingFor">
-              <fieldset aria-describedby="lookingFor-error">
-                <legend><span class="field-label"><span>What are you looking for?</span> <span class="field-hint">Select all that apply</span></span></legend>
-                <div class="chips">
-                  <label class="chip-wrap"><input class="chip-input" id="looking-capital" type="checkbox" name="lookingFor" value="Capital"><span class="chip"><span class="chip-mark chip-mark--box" aria-hidden="true"></span>Capital</span></label>
-                  <label class="chip-wrap"><input class="chip-input" type="checkbox" name="lookingFor" value="Consulting"><span class="chip"><span class="chip-mark chip-mark--box" aria-hidden="true"></span>Consulting</span></label>
-                  <label class="chip-wrap"><input class="chip-input" type="checkbox" name="lookingFor" value="Strategic partnership"><span class="chip"><span class="chip-mark chip-mark--box" aria-hidden="true"></span>Strategic partnership</span></label>
-                  <label class="chip-wrap"><input class="chip-input" type="checkbox" name="lookingFor" value="Coaching"><span class="chip"><span class="chip-mark chip-mark--box" aria-hidden="true"></span>Coaching</span></label>
-                  <label class="chip-wrap"><input class="chip-input" type="checkbox" name="lookingFor" value="Marketing"><span class="chip"><span class="chip-mark chip-mark--box" aria-hidden="true"></span>Marketing</span></label>
-                  <label class="chip-wrap"><input class="chip-input" type="checkbox" name="lookingFor" value="Content creation"><span class="chip"><span class="chip-mark chip-mark--box" aria-hidden="true"></span>Content creation</span></label>
-                </div>
-                <p class="field-error" id="lookingFor-error" hidden></p>
-              </fieldset>
-            </div>
-
-            <div class="field field--wide" data-field="description">
-              <div class="field-label">
-                <label for="description">Describe your brand</label>
-                <span class="field-hint" id="description-count" aria-hidden="true">Up to 600 characters</span>
+                <p class="error" id="description-error" hidden></p>
               </div>
-              <textarea class="control" id="description" name="description" rows="5" maxlength="600" required aria-describedby="description-hint description-error"></textarea>
-              <p class="sr-only" id="description-hint">A few sentences, up to 600 characters.</p>
-              <p class="field-error" id="description-error" hidden></p>
+              <div class="field" data-field="brandName">
+                <label class="label" for="brand-name">Brand name</label>
+                <input class="control" id="brand-name" name="brandName" type="text" autocomplete="organization" maxlength="100" required aria-describedby="brandName-error">
+                <p class="error" id="brandName-error" hidden></p>
+              </div>
+              <div class="field" data-field="link">
+                <div class="label"><label for="link">Website or Instagram</label> <span class="hint" id="link-hint">Link or @handle</span></div>
+                <input class="control" id="link" name="link" type="text" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200" required aria-describedby="link-hint link-error">
+                <p class="error" id="link-error" hidden></p>
+              </div>
+              <div class="field" data-field="founderName">
+                <label class="label" for="founder-name">Founder name</label>
+                <input class="control" id="founder-name" name="founderName" type="text" autocomplete="name" maxlength="100" required aria-describedby="founderName-error">
+                <p class="error" id="founderName-error" hidden></p>
+              </div>
+              <div class="field" data-field="email">
+                <label class="label" for="email">Email</label>
+                <input class="control" id="email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="254" required aria-describedby="email-error">
+                <p class="error" id="email-error" hidden></p>
+              </div>
             </div>
+            <div role="alert" data-failed></div>
+            <div class="act"><button class="btn" type="submit">Submit application</button></div>
           </div>
-
-          <div class="submit-row">
-            <button class="btn" type="submit">Submit application</button>
-            <p class="form-note" id="form-note" data-form-note>Preview: this form isn’t connected yet, so nothing is sent.</p>
-          </div>
-
-          <div id="form-status" role="status" data-form-status></div>
-        </form>
+        </div>
+        <div class="status" tabindex="-1" data-sent hidden></div>
       </div>
-    </div>
+    </form>
   </section>
-
 </main>
