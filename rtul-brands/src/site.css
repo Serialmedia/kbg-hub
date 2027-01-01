@@ -245,7 +245,7 @@ textarea.control { min-height: 8.5rem; resize: vertical; }
 .top .lead { max-width: 30em; margin-top: 1.875rem; font-size: 1.3125rem; line-height: 1.45; color: var(--mid); }
 .top .row { margin-top: 2.125rem; }
 .top .for { max-width: 28em; margin-top: 1.625rem; color: var(--soft); }
-.service-top { overflow: hidden; overflow: clip; }      /* the picture is black at its edges, so nothing shows where it is cut */
+.service-top { overflow-x: clip; }      /* the picture is black at its sides, so nothing shows where it is cut */
 .service-top .in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-areas: "crumbs crumbs" "title thing" "words thing"; grid-template-rows: auto auto 1fr; column-gap: 3rem; }
 .service-top .crumbs { grid-area: crumbs; margin-bottom: 1.75rem; }
 .service-top h1 { grid-area: title; }
@@ -595,7 +595,7 @@ textarea.control { min-height: 8.5rem; resize: vertical; }
   .home-hero > .in { position: relative; z-index: 1; padding-top: 1.875rem; }
   .home-hero .lead { max-width: 18.5em; margin-top: 1.125rem; font-size: 1.1875rem; }
   .home-hero .row { margin-top: 1.5rem; }
-  .hero-pic { display: block; margin-top: -5.375rem; }
+  .hero-pic { display: block; margin-top: min(-5.375rem, calc(-5.375rem - (100vw - 27rem) * 0.7)); }      /* the wider the screen, the taller the sky: the building moves up beside the words */
   .hero-pic img { width: 100%; height: auto; }
   .cap { position: static; background: #000; color: #a3a3a9; }
   .cap .in { padding-top: 0.5rem; }
